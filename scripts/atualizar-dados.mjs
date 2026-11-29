@@ -28,6 +28,7 @@ import path from 'node:path';
 const DATA_PATH = path.resolve('data/funga-capixaba-dados.json');
 const STATUS_PATH = path.resolve('data/status.json');
 const FFB_PATH = path.resolve('data/funga-ffb.json');
+const TAX_PATH = path.resolve('data/taxonomia.json');
 
 const INAT_API = 'https://api.inaturalist.org/v1';
 const INAT_SLUG = 'funga-capixaba';
@@ -365,6 +366,51 @@ async function atualizarFfb() {
   return { ok: true, names: Object.keys(names).length, accepted: nA, synonyms: nS, changed: mudou, lastModified: meta.lastModified };
 }
 
+/* ---------- linhagem taxonômica de cada nome (reino, filo, classe, ordem, família) ----------
+   Serve para o painel separar Fungi do que não é Fungi e agrupar por filo, usando o Outline of Fungi como
+   referência (data/outline-fungi.json). A linhagem vem do GBIF Backbone (species/match), primeiro com a dica
+   kingdom=Fungi (resolve homônimos) e, se não houver correspondência confiável, sem a dica (revela organismos
+   que as bases lançam como "Fungi" mas não são, como Myxomycetes e Oomycota). */
+const camposLinhagem = j => [j.kingdom || '', j.phylum || '', j.class || '', j.order || '', j.family || ''];
+const matchOk = j => j && j.matchType && j.matchType !== 'NONE' && (j.confidence == null || j.confidence >= 90);
+async function resolverLinhagem(nome) {
+  const base = 'https://api.gbif.org/v1/species/match?strict=false&name=' + encodeURIComponent(nome);
+  let j = await getJSON(base + '&kingdom=Fungi');
+  if (matchOk(j) && j.kingdom === 'Fungi') return camposLinhagem(j);
+  j = await getJSON(base);
+  return matchOk(j) ? camposLinhagem(j) : [];
+}
+async function atualizarTaxonomia(raw) {
+  const nomes = new Map();
+  for (const a of Object.values(raw)) for (const o of a) if (o.k && o.sci && !nomes.has(o.k)) nomes.set(o.k, o.sci);
+  let ant = { taxa: {} };
+  try { ant = JSON.parse(await fs.readFile(TAX_PATH, 'utf-8')); } catch { /* primeira vez */ }
+  const taxa = {};
+  for (const [k, v] of Object.entries(ant.taxa || {})) if (nomes.has(k) && !(process.env.REFRESH_TAXONOMIA && !v.length)) taxa[k] = v;
+  const faltam = [...nomes].filter(([k]) => !(k in taxa));
+  let i = 0, falhas = 0, novos = 0;
+  const trabalhador = async () => {
+    while (i < faltam.length && falhas < 40) {
+      const [k, nome] = faltam[i++];
+      try { taxa[k] = await resolverLinhagem(nome); novos++; falhas = 0; }
+      catch { falhas++; }
+      await sleep(40);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, trabalhador));
+  if (falhas >= 40) throw new Error('GBIF instável: a classificação foi interrompida (os nomes já resolvidos foram guardados)');
+  const final = {};
+  for (const k of [...nomes.keys()].sort()) if (k in taxa) final[k] = taxa[k];
+  const mudou = !ant.taxa || JSON.stringify(ant.taxa) !== JSON.stringify(final);
+  if (mudou) {
+    await fs.mkdir(path.dirname(TAX_PATH), { recursive: true });
+    await fs.writeFile(TAX_PATH, JSON.stringify({ source: 'GBIF Backbone (species/match)', generated: new Date().toISOString(), fields: ['kingdom', 'phylum', 'class', 'order', 'family'], taxa: final }), 'utf-8');
+  }
+  const semMatch = Object.values(final).filter(v => !v.length).length;
+  console.log(`Taxonomia: ${Object.keys(final).length} nomes (${novos} novos, ${semMatch} sem correspondência)${mudou ? ' (arquivo atualizado)' : ' (sem mudanças)'}.`);
+  return { ok: true, total: Object.keys(final).length, novos, semCorrespondencia: semMatch, changed: mudou };
+}
+
 /* ---------- base atual ---------- */
 async function carregarBase() {
   try {
@@ -462,10 +508,14 @@ async function main() {
   try { ffb = await atualizarFfb(); }
   catch (e) { ffb = { ok: false, error: String(e.message || e) }; console.log(`::warning::Flora e Funga do Brasil: ${ffb.error}. Arquivo anterior mantido.`); }
 
+  let taxo;
+  try { taxo = await atualizarTaxonomia(raw); }
+  catch (e) { taxo = { ok: false, error: String(e.message || e) }; console.log(`::warning::Taxonomia: ${taxo.error}. Arquivo anterior mantido.`); }
+
   await fs.mkdir(path.dirname(STATUS_PATH), { recursive: true });
   await fs.writeFile(STATUS_PATH, JSON.stringify({
     lastChecked: agora.toISOString(), version, total, added: add, changed: chg, removed: rem, changes: mudancas, failureReasons: motivos,
-    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, ffb
+    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, ffb, taxonomia: taxo
   }, null, 2) + '\n', 'utf-8');
 
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -478,7 +528,8 @@ async function main() {
         return `| ${rot} | ${m ? m.added : '–'} | ${m ? m.changed : '–'} | ${m ? m.removed : '–'} | ${sit} |`;
       }).join('\n') +
       (falhas.length ? `\n\n⚠️ Fontes com falha (dados antigos mantidos): ${falhas.join(', ')}` : '') +
-      (ffb.ok ? `\n\nFlora e Funga do Brasil: ${ffb.names} nomes (${ffb.accepted} aceitos, ${ffb.synonyms} sinônimos)` : `\n\n⚠️ Flora e Funga do Brasil: ${ffb.error}`) + '\n';
+      (ffb.ok ? `\n\nFlora e Funga do Brasil: ${ffb.names} nomes (${ffb.accepted} aceitos, ${ffb.synonyms} sinônimos)` : `\n\n⚠️ Flora e Funga do Brasil: ${ffb.error}`) +
+      (taxo.ok ? `\n\nTaxonomia (Outline of Fungi): ${taxo.total} nomes classificados, ${taxo.novos} novos, ${taxo.semCorrespondencia} sem correspondência no GBIF` : `\n\n⚠️ Taxonomia: ${taxo.error}`) + '\n';
     await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md);
   }
 }

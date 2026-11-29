@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-11-27T12:39:17.752Z",
-  "version": 5,
-  "total": 26591,
-  "added": 137,
-  "changed": 1226,
-  "removed": 17,
+  "lastChecked": "2026-11-29T11:42:30.559Z",
+  "version": 6,
+  "total": 26681,
+  "added": 90,
+  "changed": 70,
+  "removed": 0,
   "changes": {
     "inat": {
-      "added": 22,
-      "changed": 1226,
+      "added": 68,
+      "changed": 70,
       "removed": 0
     },
     "gbif": {
-      "added": 4,
+      "added": 5,
       "changed": 0,
       "removed": 0
     },
     "splink": {
-      "added": 111,
+      "added": 17,
       "changed": 0,
-      "removed": 17
+      "removed": 0
     }
   },
   "failureReasons": {
@@ -39,7 +39,7 @@
     "names": 9196,
     "accepted": 8465,
     "synonyms": 725,
-    "changed": true,
+    "changed": false,
     "lastModified": "Sun, 01 Nov 2026 15:02:40 GMT"
   }
 }

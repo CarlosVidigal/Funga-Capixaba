@@ -64,6 +64,8 @@ input,select,button{font:inherit;color:var(--ink)}
 .msa button:hover{background:var(--tint)}
 .seal{display:flex;gap:12px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;line-height:1.5}
 .sealmark{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--brand-d);color:var(--brand-d);display:inline-flex;align-items:center;justify-content:center;font:700 16px/1 Inter,sans-serif}
+.phm button.on{font-weight:800;text-decoration:none;color:var(--brand-d)}
+.card .sub select{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .rpt{display:none}
 .rnote{display:none}
 .rcut{display:none!important}
@@ -278,7 +280,7 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
       <div class="logo"><img id="logoImg" hidden alt="Logo do projeto Funga Capixaba" onerror="this.hidden=true;document.getElementById('logoSvg').hidden=false"><svg id="logoSvg" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 8 0 0 1 18 0z"/><path d="M9.5 12v4.5a2.5 2.5 0 0 0 5 0V12"/></svg></div>
       <div style="min-width:0">
         <h1>Funga Capixaba</h1>
-        <p>Sistema de integração de registros e monitoramento da Funga Capixaba · Bases: iNaturalist (Projeto Funga Capixaba), JABOT, GBIF, SiBBr, speciesLink, Flora e Funga do Brasil, Funga Capixaba (Fraga Jr. et al., 2023) e IBGE (limites municipais)</p>
+        <p>Sistema de integração de registros e monitoramento da Funga Capixaba · Bases: iNaturalist (Projeto Funga Capixaba), JABOT, GBIF, SiBBr, speciesLink, Flora e Funga do Brasil, Funga Capixaba (Fraga Jr. et al., 2023), Outline of Fungi (Wijayawardene et al., 2022) e IBGE (limites municipais)</p>
         <p class="by">Autor: <b>Dr. Carlos Augusto Vidigal Fraga Jr.</b></p>
       </div>
     </div>
@@ -298,10 +300,12 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
       <label class="sc"><input type="checkbox" id="usplink" checked><i class="dot" style="background:var(--c-splink)"></i>speciesLink <b id="csplink">…</b></label>
       <label class="sc" title="Checklist oficial Flora e Funga do Brasil (JBRJ), publicado no GBIF: confere o nome aceito e se o Espírito Santo consta na distribuição"><input type="checkbox" id="uffb" checked><i class="dot" style="background:#6b8f3a"></i>Flora e Funga do Brasil <b id="cffb">…</b></label>
       <span class="sc nocb" title="Lista de espécies de Fraga Jr. et al. (2023), usada no cruzamento da coluna Funga Capixaba (2023)"><i class="dot" style="background:#c0397b"></i>Funga Capixaba (2023) <b id="cfcap">…</b></span>
+      <span class="sc nocb" title="Outline of Fungi and fungus-like taxa – 2021 (Wijayawardene et al., 2022): referência para filos, classes e ordens de Fungi"><i class="dot" style="background:#6b8e23"></i>Outline of Fungi (2021) <b id="coutl">…</b></span>
     </div></div>
     <div class="bx"><h2 class="bxt">Tratamento dos dados</h2>
     <div class="chips">
       <label class="sc"><input type="checkbox" id="udup" checked>Remover duplicados</label>
+      <label class="sc"><input type="checkbox" id="unf" checked>Excluir não-Fungi (Outline)</label>
       <label class="sc" title="Ignora registros com coordenadas fora do estado e das ilhas de Trindade e Martim Vaz"><input type="checkbox" id="ulim" checked>Limitar ao ES e Trindade</label>
       <label class="sc" title="Usa o GBIF Backbone para juntar sinônimos e variações de grafia do mesmo nome"><input type="checkbox" id="utax" checked>Unir sinônimos (GBIF)</label>
       <label class="sc" title="Cores das fontes distinguíveis por quem tem daltonismo"><input type="checkbox" id="ucb">Paleta para daltonismo</label>
@@ -336,6 +340,7 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
     <div class="ms" id="ms-mon" data-l="Mês"></div>
     <div class="ms" id="ms-mun" data-l="Município"></div>
     <div class="ms" id="ms-lvl" data-l="Nível taxonômico"></div>
+    <div class="ms" id="ms-ph" data-l="Filo (Outline)"></div>
     <div class="ms" id="ms-herb" data-l="Herbário"></div>
     <div class="ms" id="ms-src" data-l="Fonte"></div>
     <div class="ms" id="ms-grade" data-l="Grau (iNat)"></div>
@@ -441,7 +446,7 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
 <div class="printinfo" id="printtail"></div>
 <footer class="foot">
   <div>Autor: <b>Dr. Carlos Augusto Vidigal Fraga Jr.</b> · Projeto Funga Capixaba</div>
-  <div><a href="https://www.instagram.com/fungacapixaba/" target="_blank" rel="noopener">Instagram @fungacapixaba</a> · <a href="https://www.inaturalist.org/projects/funga-capixaba" target="_blank" rel="noopener">Projeto no iNaturalist</a> · Fontes: iNaturalist, JABOT, GBIF, SiBBr, speciesLink, Flora e Funga do Brasil, Funga Capixaba (Fraga Jr. et al., 2023) e IBGE (limites municipais)</div>
+  <div><a href="https://www.instagram.com/fungacapixaba/" target="_blank" rel="noopener">Instagram @fungacapixaba</a> · <a href="https://www.inaturalist.org/projects/funga-capixaba" target="_blank" rel="noopener">Projeto no iNaturalist</a> · Fontes: iNaturalist, JABOT, GBIF, SiBBr, speciesLink, Flora e Funga do Brasil, Funga Capixaba (Fraga Jr. et al., 2023), Outline of Fungi (Wijayawardene et al., 2022) e IBGE (limites municipais)</div>
   <div class="seal"><span class="sealmark" aria-hidden="true">©</span><span><b>© 2026 Carlos Augusto Vidigal Fraga Jr. Todos os direitos reservados.</b> Projeto individual, em constante aprimoramento. É proibida a cópia, a reprodução, a modificação ou a redistribuição, total ou parcial, do código, do design e dos textos desta página sem autorização prévia e por escrito do autor. Os dados exibidos pertencem às suas fontes originais. <a href="https://github.com/CarlosVidigal/Funga-Capixaba/blob/main/LICENSE" target="_blank" rel="noopener">Licença</a></span></div>
 </footer>
 <aside id="dw" class="dw" hidden aria-label="Ficha"><div class="dwh"><b id="dwt"></b><button id="dwx" type="button" aria-label="Fechar">✕</button></div><div id="dwb"></div></aside>
@@ -516,10 +521,52 @@ function slimSibbr(o){
 }
 
 /* consolida as fontes ativas, removendo duplicados (prioridade: iNaturalist > GBIF > SiBBr) */
+/* ---------- Outline of Fungi: referência para filos, classes e ordens; linhagem de cada táxon (data/taxonomia.json) ---------- */
+let OUTL=null,HR=null,HRINFO=null,dropNF={};
+const OCK=new Map(),ONF={},OORD={},OCLS={},OPHY={},OALI={},OOBS={},OCNT={ph:0,cl:0,od:0};
+function outBuild(j){
+  OUTL=j;
+  for(const [ph,cls] of Object.entries(j.fungi)){OPHY[norm(ph)]=ph;for(const [cl,ods] of Object.entries(cls)){if(cl!=='Incertae sedis')OCLS[norm(cl)]=[ph,cl];for(const od of ods)OORD[norm(od)]=[ph,cl,od]}}
+  for(const cls of Object.values(j.fungusLike||{}))for(const [cl,ods] of Object.entries(cls)){ONF[norm(cl)]='Myxomycetes e afins (Eumycetozoa)';ods.forEach(od=>{ONF[norm(od)]='Myxomycetes e afins (Eumycetozoa)'})}
+  for(const [n,l] of Object.entries(j.outside||{}))ONF[norm(n)]=l;
+  for(const [a,p] of Object.entries(j.aliases||{}))OALI[norm(a)]=p;
+  for(const [a,p] of Object.entries(j.obsolete||{}))OOBS[norm(a)]=p;
+  OCNT.ph=Object.keys(j.fungi).length;
+  OCNT.cl=Object.values(j.fungi).reduce((n,c)=>n+Object.keys(c).filter(x=>x!=='Incertae sedis').length,0);
+  OCNT.od=Object.values(j.fungi).reduce((n,c)=>n+Object.values(c).reduce((m,o)=>m+o.length,0),0);
+}
+async function loadOutline(){try{const r=await fetch('data/outline-fungi.json',{cache:'no-cache'});if(!r.ok)return false;const j=await r.json();if(!j||!j.fungi)return false;outBuild(j);OCK.clear();return true}catch(e){return false}}
+async function loadTaxonomia(){try{const r=await fetch('data/taxonomia.json',{cache:'no-cache'});if(!r.ok)return false;const j=await r.json();if(!j||!j.taxa)return false;HR=j.taxa;HRINFO=j;OCK.clear();return true}catch(e){return false}}
+/* linhagem [reino, filo, classe, ordem, família] -> posição segundo o Outline. Ordem: grupos fora de Fungi, ordem, classe, filo, apelidos */
+function outClassify(h){
+  if(!OUTL||!h||!h.length)return null;
+  const [kg,ph,cl,od]=h.map(norm);
+  const nf=ONF[od]||ONF[cl]||ONF[ph];
+  if(nf)return{fungi:false,g:nf};
+  const hit=OORD[od]||(OCLS[cl]?[...OCLS[cl],'']:null);
+  if(hit)return{fungi:true,ph:hit[0],cl:hit[1],od:hit[2]||h[3]||''};
+  const p=OPHY[ph]||OALI[ph]||OOBS[ph];
+  if(p)return{fungi:true,ph:p,cl:h[2]||'',od:h[3]||''};
+  if(kg&&kg!=='fungi')return{fungi:false,g:'Fora de Fungi ('+h[0]+')'};
+  return{fungi:true,ph:null,cl:h[2]||'',od:h[3]||''};
+}
+function outOf(k){
+  if(!HR||!k)return null;
+  if(OCK.has(k))return OCK.get(k);
+  const h=HR[k],c=h&&h.length?outClassify(h):null;OCK.set(k,c);return c;
+}
+const outOfS=s=>{for(const n of s.syn){const c=outOf(keyOf(n));if(c)return c}return outOf(s.k)};
+function phOf(o){const c=outOf(o.k);return !c?'Sem classificação':!c.fungi?'Fora de Fungi':(c.ph||'Sem filo definido')}
+const flOf=s=>{if(!HR)return '';const c=outOfS(s);return !c?'—':!c.fungi?'Fora de Fungi':(c.ph||'Sem filo definido')};
+function phOpts(){
+  const l=OUTL?Object.keys(OUTL.fungi).map(p=>[p,p]):[];
+  if(OUTL&&OUTL.obsolete)Object.values(OUTL.obsolete).forEach(p=>l.push([p,p]));
+  return [...l,['Sem filo definido','Sem filo definido'],['Fora de Fungi','Fora de Fungi (não-Fungi)'],['Sem classificação','Sem classificação']];
+}
 function build(){
   const on=s=>$('#u'+s).checked,dedup=$('#udup').checked;
-  const inatIds=new Set(raw.inat.map(o=>o.oid)),seen=new Set(),lim=$('#ulim').checked;
-  all=[];dropped=0;dupBy={};dropBy={};
+  const inatIds=new Set(raw.inat.map(o=>o.oid)),seen=new Set(),lim=$('#ulim').checked,nfo=$('#unf').checked;
+  all=[];dropped=0;dupBy={};dropBy={};dropNF={};
   /* JABOT chega por duas vias (GBIF e SiBBr), então cada via é tratada como um grupo na remoção de duplicados */
   for(const [s,via] of [['inat'],['jabot','gbif'],['jabot','sibbr'],['gbif'],['sibbr'],['splink']]){
     if(!on(s))continue;
@@ -527,6 +574,7 @@ function build(){
     for(const o of raw[s]){
       if(via&&o.via!==via)continue;
       if(lim&&!regionOk(o)){dropped++;dropBy[s]=(dropBy[s]||0)+1;continue}
+      if(nfo&&HR){const c=outOf(o.k);if(c&&c.fungi===false){dropNF[c.g]=(dropNF[c.g]||0)+1;continue}}   /* organismos que o Outline não trata como Fungi */
       if(dedup&&s!=='inat'){
         if(o.inatId&&on('inat')&&inatIds.has(o.inatId)){dupBy[s]=(dupBy[s]||0)+1;continue}
         const c=o.lat!==null&&o.date&&o.k?`${o.k}|${(+o.lat).toFixed(4)}|${(+o.lng).toFixed(4)}|${o.date}`:'';
@@ -546,7 +594,7 @@ function renderSrc(){
   st.jabot=(st.gbif==='load'||st.sibbr==='load')?'load':(st.gbif==='err'&&st.sibbr==='err')?'err':'ok';
   for(const s in raw)$('#c'+s).textContent=st[s]==='err'?'erro':fmt(raw[s].length)+(st[s]==='load'?'…':'');
   const busy=Object.values(st).includes('load'),T=tot.inat+tot.gbif+tot.sibbr+tot.splink,L=raw.inat.length+raw.jabot.length+raw.gbif.length+raw.sibbr.length+raw.splink.length;
-  $('#status').textContent=busy?`Carregando fontes… ${fmt(L)} registros baixados`:`${fmt(all.length)} registros · dados de ${new Date(DATA_TS||Date.now()).toLocaleString('pt-BR')}${BASE&&!LIVE?' · base v'+BASE.version:''}${dropped?` · ${fmt(dropped)} fora do limite do ES ignorados`:''}`;
+  $('#status').textContent=busy?`Carregando fontes… ${fmt(L)} registros baixados`:`${fmt(all.length)} registros · dados de ${new Date(DATA_TS||Date.now()).toLocaleString('pt-BR')}${BASE&&!LIVE?' · base v'+BASE.version:''}${dropped?` · ${fmt(dropped)} fora do limite do ES ignorados`:''}${(n=>n?` · ${fmt(n)} não-Fungi excluídos (Outline)`:'')(Object.values(dropNF).reduce((a,b)=>a+b,0))}`;
   $('#prog').style.width=busy?Math.min(95,T?L/T*100:5)+'%':'100%';
   fillSelects();
 }
@@ -876,7 +924,7 @@ $('#retry').onclick=()=>{
 /* ---------- filtros ---------- */
 let selP=null;   /* pessoa selecionada no painel: {t:'obs'|'col',key,label} */
 const SEMMUN='Sem município identificado';
-const MSK=['year','mon','mun','lvl','herb','src','grade'];
+const MSK=['year','mon','mun','lvl','ph','herb','src','grade'];
 const MS={},MFULL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 MSK.forEach(k=>MS[k]={sel:new Set(),opts:[],sig:'',l:$('#ms-'+k).dataset.l});
 function msDraw(k){   /* caixa de seleção múltipla: lista de opções com marcadores */
@@ -921,6 +969,7 @@ function fillSelects(){
   const mn=MUN.feats.map(m=>m.name).sort((a,b)=>a.localeCompare(b,'pt-BR'));
   msOpts('mun',[...mn,TRIN_NAME,SEMMUN].map(n=>[n,n]));
   msOpts('lvl',LV.map(([k,n])=>[k,n]));
+  msOpts('ph',phOpts());
   const hb={};all.forEach(o=>{if(isColl(o)&&o.inst)hb[o.inst]=(hb[o.inst]||0)+1});
   msOpts('herb',[...Object.keys(HERB_ES).map(k=>[k,HERB_ES[k]]),...Object.entries(hb).filter(x=>!HERB_ES[x[0]]).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],x[0]])]);
   msOpts('src',Object.keys(SRC).map(k=>[k,SRC[k].n]));
@@ -933,7 +982,7 @@ function qAdd(txt){String(txt).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)
 function apply(){
   spPage=0;
   const qts=[...QS,$('#q').value].map(x=>norm(String(x).trim())).filter(Boolean),geo=$('#fGeo').value,S=k=>MS[k].sel;
-  const y=S('year'),mo=S('mon'),mu=S('mun'),lv=S('lvl'),hb=S('herb'),sf=S('src'),gr=S('grade');
+  const y=S('year'),mo=S('mon'),mu=S('mun'),lv=S('lvl'),ph=S('ph'),hb=S('herb'),sf=S('src'),gr=S('grade');
   view=all.filter(o=>{
     if(selK&&skey(o)!==selK)return false;
     if(sf.size&&!sf.has(o.src))return false;
@@ -942,6 +991,7 @@ function apply(){
     if(mo.size&&!mo.has(o.date.slice(5,7)))return false;
     if(mu.size&&!mu.has(o.mun||SEMMUN))return false;
     if(lv.size&&!lv.has(lvl(o)))return false;
+    if(ph.size&&!ph.has(phOf(o)))return false;
     if(hb.size&&!(isColl(o)&&hb.has(o.inst)))return false;
     if(geo!==''&&(geo==='1')!==(o.lat!==null))return false;
     if(areaBox&&!(o.lat!==null&&o.lat>=areaBox[0]&&o.lat<=areaBox[2]&&o.lng>=areaBox[1]&&o.lng<=areaBox[3]))return false;
@@ -960,7 +1010,7 @@ $('#q').addEventListener('keydown',e=>{
 $('#q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[,;\n]/.test(t)){e.preventDefault();qAdd(t);$('#q').value='';ua()}});
 $('#qtags').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(!b)return;QS.splice(+b.dataset.qi,1);qDraw();ua()});
 $('#reset').onclick=()=>{$('#q').value='';QS.length=0;qDraw();$('#fGeo').value='';MSK.forEach(k=>{MS[k].sel.clear();msDraw(k)});selK=null;selP=null;clearArea();$('#views').value='';$('#delView').hidden=true;ua()};
-['#uinat','#ujabot','#ugbif','#usibbr','#usplink','#udup','#ulim'].forEach(s=>$(s).addEventListener('change',()=>refresh(true)));
+['#uinat','#ujabot','#ugbif','#usibbr','#usplink','#udup','#ulim','#unf'].forEach(s=>$(s).addEventListener('change',()=>refresh(true)));
 
 
 /* ---------- filtros ativos, link com filtros, visões salvas ---------- */
@@ -1003,7 +1053,7 @@ function rptBases(){
   const defs=[['inat','iNaturalist','Projeto Funga Capixaba (iNaturalist)','uinat'],['jabot','JABOT','Herbário RB (Jardim Botânico do Rio de Janeiro) e parceiros, via GBIF e SiBBr','ujabot'],['gbif','GBIF','Ocorrências de fungos do Espírito Santo, API do GBIF','ugbif'],['sibbr','SiBBr','Sistema de Informação sobre a Biodiversidade Brasileira','usibbr'],['splink','speciesLink','Rede speciesLink (CRIA)','usplink']];
   const rows=defs.map(([k,n,d,u])=>`<tr><td><b>${n}</b></td><td>${esc(d)}</td><td>${$('#'+u).checked?'incluída':'desligada'}</td><td class="num">${fmt(raw[k].length)}</td><td class="num">${fmt(all.filter(o=>o.src===k).length)}</td><td class="num">${fmt(view.filter(o=>o.src===k).length)}</td></tr>`).join('');
   const ffb=FFB_FILE?`arquivo do IPT do JBRJ de ${dBR(FFB_INFO.generated)} · ${fmt((FFB_INFO.counts&&FFB_INFO.counts.names)||Object.keys(FFB).length)} nomes de fungos`:'consulta ao GBIF (cópia da Flora do Brasil)';
-  const comp=[['Flora e Funga do Brasil (JBRJ)',useFfb?'ativa':'desligada',ffb],['Funga Capixaba (Fraga Jr. et al., 2023)',FCAP?'carregada':'não carregada',FCAP?`${fmt(FCAP.size)} espécies da lista`:'—'],['IBGE, limites municipais',MUN.ready?'carregados':'indisponíveis','usados para identificar o município de cada registro']];
+  const comp=[['Flora e Funga do Brasil (JBRJ)',useFfb?'ativa':'desligada',ffb],['Funga Capixaba (Fraga Jr. et al., 2023)',FCAP?'carregada':'não carregada',FCAP?`${fmt(FCAP.size)} espécies da lista`:'—'],['Outline of Fungi (Wijayawardene et al., 2022)',OUTL?(HR?'ativo':'sem classificação dos táxons'):'não carregado',OUTL?`${OCNT.ph} filos · ${OCNT.cl} classes · ${OCNT.od} ordens${HRINFO?` · linhagem de ${fmt(Object.keys(HR).length)} nomes (GBIF Backbone)`:''}; não-Fungi excluídos: ${$('#unf').checked?fmt(Object.values(dropNF).reduce((a,b)=>a+b,0))+' registros':'opção desligada'}`:'—'],['IBGE, limites municipais',MUN.ready?'carregados':'indisponíveis','usados para identificar o município de cada registro']];
   return `<table><tr><th>Base</th><th>Origem</th><th>Situação</th><th>Registros baixados</th><th>Após tratamento</th><th>Nos filtros atuais</th></tr>${rows}</table>
   <table style="margin-top:6px"><tr><th>Referência complementar</th><th>Situação</th><th>Detalhe</th></tr>${comp.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
 }
@@ -1345,8 +1395,9 @@ const refLinks=s=>Object.keys(SRC).filter(k=>s.refs[k]).map(k=>`<a class="rf" hr
 let spPage=0;let PS=100;
 ['#pageSize','#pageSize2'].forEach(id=>$(id).addEventListener('change',e=>{PS=parseInt(e.target.value);$('#pageSize').value=$('#pageSize2').value=String(PS);spPage=0;DIRTY.sp=1;drawTab('sp')}));
 function renderSpecies(sp){
-  const cols=[['<input type="checkbox" id="selPage" title="Marcar ou desmarcar as espécies desta página" aria-label="Selecionar a página">','sel'],['','ph'],['Nome científico','sci'],['Nome popular','com'],['Nível','rank'],['Obs.','n'],['Registrantes','u'],['Fontes','src'],['Última obs.','last'],['Referência','ref'],['Funga do Brasil'+hbtn('col.ffb'),'ffb'],['Funga Capixaba (2023)'+hbtn('col.funga'),'funga'],['','']];
+  const cols=[['<input type="checkbox" id="selPage" title="Marcar ou desmarcar as espécies desta página" aria-label="Selecionar a página">','sel'],['','ph'],['Nome científico','sci'],['Nome popular','com'],['Nível','rank'],['Filo (Outline)','fl'],['Obs.','n'],['Registrantes','u'],['Fontes','src'],['Última obs.','last'],['Referência','ref'],['Funga do Brasil'+hbtn('col.ffb'),'ffb'],['Funga Capixaba (2023)'+hbtn('col.funga'),'funga'],['','']];
   const isFunga2023 = fcapBadge;
+  sp.forEach(s=>{s.fl=flOf(s)});
   $('#spHead').innerHTML=cols.map(([t,k])=>`<th data-k="${k}" class="${k==='n'||k==='u'?'num':''}">${t}${sort.k===k?(sort.d>0?' ▲':' ▼'):''}</th>`).join('');
   $('#spHead').querySelectorAll('th').forEach(th=>th.onclick=()=>{
     const k=th.dataset.k;if(!k||k==='ph'||k==='ref'||k==='ffb'||k==='sel'||k==='funga')return;
@@ -1358,9 +1409,9 @@ function renderSpecies(sp){
   const rows=sp.slice(spPage*PS,(spPage+1)*PS);PAGE_ROWS=rows;
   $('#spCount').textContent=`${fmt(sp.length)} táxons${useTax?' · nomes aceitos pelo GBIF (sinônimos unidos)':''} · clique no nome para abrir a ficha`;
   $('#spBody').innerHTML=rows.length?rows.map(s=>`<tr><td class="chk"><input type="checkbox" class="selSp" data-sk="${esc(s.k)}" ${SEL.has(s.k)?'checked':''} aria-label="Selecionar ${esc(s.sci)}"></td><td>${s.ph?`<img loading="lazy" src="${esc(s.ph)}" alt="">`:''}</td>
-    <td class="ell" title="${esc(s.sci)}"><button class="link sp" data-sp="${esc(s.k)}"><em class="sci">${esc(s.sci)}</em></button>${s.syn.size>1?` <small title="Nomes unidos: ${esc([...s.syn].join('; '))}">+${s.syn.size-1} sin.</small>`:''}</td><td class="ell" title="${esc(s.com)}">${esc(s.com)}</td><td>${esc(RANK[s.rank]||s.rank)}</td>
+    <td class="ell" title="${esc(s.sci)}"><button class="link sp" data-sp="${esc(s.k)}"><em class="sci">${esc(s.sci)}</em></button>${s.syn.size>1?` <small title="Nomes unidos: ${esc([...s.syn].join('; '))}">+${s.syn.size-1} sin.</small>`:''}</td><td class="ell" title="${esc(s.com)}">${esc(s.com)}</td><td>${esc(RANK[s.rank]||s.rank)}</td><td>${esc(s.fl||'')}</td>
     <td class="num">${fmt(s.n)}</td><td class="num">${s.users.size}</td><td>${[...s.srcs].map(x=>`<i class="dot" title="${SRC[x].n}" style="background:${SRC[x].c}"></i>`).join('')}</td><td>${esc(s.last)}</td><td>${refLinks(s)}</td><td>${ffbBadge(s)}</td><td>${isFunga2023(s)}</td>
-    <td><button class="link" data-k="${esc(s.k)}">Ver no mapa</button></td></tr>`).join(''):'<tr><td colspan="13" class="empty">Nenhuma espécie com esses filtros.</td></tr>';
+    <td><button class="link" data-k="${esc(s.k)}">Ver no mapa</button></td></tr>`).join(''):'<tr><td colspan="14" class="empty">Nenhuma espécie com esses filtros.</td></tr>';
   $('#spBody').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{selK=b.dataset.k;shown=false;apply();go('map')});
   $('#spPager').innerHTML=pages>1?`<button type="button" data-p="-1" ${spPage?'':'disabled'}>‹ Anterior</button><span>Página ${spPage+1} de ${pages}</span><button type="button" data-p="1" ${spPage<pages-1?'':'disabled'}>Próxima ›</button>`:'';
   updSel();
@@ -1426,7 +1477,7 @@ const OP=new Set(['tax','obs','col','add']),CLK={id:'',t:0};
 const openFicha=(f,v,l)=>f==='tax'?openSpecies(v):openPerson(f,v,l||v);
 function hbars(rows,color,f){
   const max=Math.max(1,...rows.map(r=>r[1]));
-  return '<div class="scroll">'+(rows.map(([k,v,key])=>`<div class="hb${OP.has(f)?' o':''}"${f?` data-f="${f}" data-v="${esc(key??k)}" data-l="${esc(k)}" tabindex="0" role="button"`:''}><div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><i style="width:${v/max*100}%;${color?`background:${color}`:''}"></i></div><div class="v">${fmt(v)}</div>${OP.has(f)?'<span class="ib" data-open title="Abrir ficha" aria-label="Abrir ficha">ⓘ</span>':''}</div>`).join('')||'<div class="empty">Sem dados</div>')+'</div>';
+  return '<div class="scroll">'+(rows.map(([k,v,key,vt])=>`<div class="hb${OP.has(f)?' o':''}"${f?` data-f="${f}" data-v="${esc(key??k)}" data-l="${esc(k)}" tabindex="0" role="button"`:''}><div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><i style="width:${v/max*100}%;${color?`background:${color}`:''}"></i></div><div class="v">${vt??fmt(v)}</div>${OP.has(f)?'<span class="ib" data-open title="Abrir ficha" aria-label="Abrir ficha">ⓘ</span>':''}</div>`).join('')||'<div class="empty">Sem dados</div>')+'</div>';
 }
 function colchart(rows,f){
   const max=Math.max(1,...rows.map(r=>r[1]));
@@ -1438,7 +1489,7 @@ function altCard(){   /* altitude: GBIF e SiBBr informam; iNaturalist não */
   return card('Altitude dos registros',`${fmt(v.length)} registros com altitude (${view.length?Math.round(v.length/view.length*100):0}%) · informada por GBIF e SiBBr; o iNaturalist não fornece`,hbars(B.map(([a,b,l])=>[l,v.filter(o=>o.alt>=a&&o.alt<b).length,l]),'var(--c-gbif)'));
 }
 const hbtn=k=>k?`<button type="button" class="hlp" data-h="${k}" aria-label="Como este dado é calculado" title="Como é calculado">?</button>`:'';
-const HK={'Registros por mês (sazonalidade)':'c.mes','Registros por ano':'c.ano','Nível taxonômico dos registros':'c.nivel','Táxons mais registrados':'c.taxons','Observadores (iNaturalist)':'c.obs','Coletores principais (herbários)':'c.col','Coletores adicionais':'c.add','Herbários capixabas':'c.herbes','Herbários (instituição)':'c.herb','Municípios · iNaturalist':'c.mun','Municípios · coletas em herbários':'c.mun','Grau de qualidade (iNaturalist)':'c.grau','Registros por fonte':'c.fonte','Altitude dos registros':'c.alt',
+const HK={'Registros por mês (sazonalidade)':'c.mes','Registros por ano':'c.ano','Nível taxonômico dos registros':'c.nivel','Filos de Fungi (Outline of Fungi)':'c.filos','Classes do filo selecionado':'c.classes','Táxons mais registrados':'c.taxons','Observadores (iNaturalist)':'c.obs','Coletores principais (herbários)':'c.col','Coletores adicionais':'c.add','Herbários capixabas':'c.herbes','Herbários (instituição)':'c.herb','Municípios · iNaturalist':'c.mun','Municípios · coletas em herbários':'c.mun','Grau de qualidade (iNaturalist)':'c.grau','Registros por fonte':'c.fonte','Altitude dos registros':'c.alt',
  'Curva de acumulação por ano':'a.curvaano','Curva de acumulação por esforço':'a.curvaesf','Fenologia':'a.feno','Municípios menos amostrados':'a.munlow','Primeiros registros mais antigos':'a.primeiros','Novas na base (últimos 5 anos)':'a.novas','Espécies com um único registro':'a.unicas',
  'Comparação com a lista de referência':'a.ref','Ainda sem registro':'a.ref','Registrados e ausentes da lista':'a.ref',
  'Flora e Funga do Brasil: conferência de nomes':'f.conf','Possíveis novos registros para o ES':'f.novos','Sinônimos na Funga do Brasil':'f.sin','Não constam na Funga do Brasil':'f.nc',
@@ -1446,6 +1497,39 @@ const HK={'Registros por mês (sazonalidade)':'c.mes','Registros por ano':'c.ano
 const KPK={'registros':'k.reg','espécies identificadas':'k.esp','táxons distintos':'k.tax','observadores (iNat)':'k.obs','coletores (herbários)':'k.col','georreferenciados':'k.geo','grau de pesquisa (iNat)':'k.grau',
  'riqueza observada (espécies)':'a.S','riqueza estimada (Chao1)':'a.chao','completude do inventário':'a.comp','espécies com 1 registro':'a.f1','espécies com 2 registros':'a.f2'};
 function card(t,sub,body){const k=HK[t];return `<div class="card"><h3>${t}${k?hbtn(k):''}</h3>${sub?`<p class="sub">${sub}</p>`:''}${body}</div>`}
+let PHM='sp',PHSEL='',OSTAT=null;
+function outlineCards(sp){
+  const T1='Filos de Fungi (Outline of Fungi)';
+  if(!OUTL)return card(T1,'Referência não carregada','<p style="font-size:13px;margin:0">O arquivo <code>data/outline-fungi.json</code> não foi encontrado.</p>');
+  if(!HR)return card(T1,'Aguardando a classificação dos táxons','<p style="font-size:13px;margin:0">A classificação vem da rotina semanal do GitHub (arquivo <code>data/taxonomia.json</code>). Em <b>Actions → Atualizar Base Funga Capixaba → Run workflow</b>, rode a atualização e recarregue a página (Ctrl+F5).</p>');
+  const P={},get=ph=>P[ph]||(P[ph]={sp:0,rec:0,cls:{}}),gc=(ph,cl)=>{const p=get(ph);return p.cls[cl]||(p.cls[cl]={sp:0,rec:0,ods:new Set()})};
+  let semRec=0,foraRec=0;
+  sp.filter(s=>isSpR(s.rank)).forEach(s=>{const c=outOfS(s);if(!c||!c.fungi)return;const ph=c.ph||'Sem filo definido',k=gc(ph,c.cl||'(sem classe)');get(ph).sp++;k.sp++;if(c.od)k.ods.add(c.od)});
+  view.forEach(o=>{const c=outOf(o.k);if(!c){if(o.k)semRec++;return}if(!c.fungi){foraRec++;return}const ph=c.ph||'Sem filo definido';get(ph).rec++;gc(ph,c.cl||'(sem classe)').rec++});
+  const m=PHM,tot=Object.values(P).reduce((a,p)=>a+p[m],0)||1,pct=(v,t)=>v>0&&v/t<0.005?'<1%':Math.round(v/t*100)+'%';
+  const rows=Object.entries(P).filter(([,p])=>p[m]>0).sort((a,b)=>b[1][m]-a[1][m]).map(([ph,p])=>[ph,p[m],ph,`${fmt(p[m])} · ${pct(p[m],tot)}`]);
+  let nCl=0;const odS=new Set();
+  const nPh=Object.keys(P).filter(p=>OUTL.fungi[p]&&(P[p].sp+P[p].rec)>0).length;
+  Object.entries(P).forEach(([ph,p])=>Object.entries(p.cls).forEach(([cl,c])=>{if(OUTL.fungi[ph]&&OUTL.fungi[ph][cl]&&cl!=='Incertae sedis'&&(c.sp+c.rec)>0)nCl++;c.ods.forEach(x=>odS.add(x))}));
+  OSTAT={P,tot,nPh,nCl,nOd:odS.size,semRec,foraRec,m};
+  const nfx=Object.entries(dropNF).sort((a,b)=>b[1]-a[1]),nfN=nfx.reduce((a,x)=>a+x[1],0);
+  const met=`<span class="phm">Contar por: ${[['sp','espécies'],['rec','registros']].map(([k,l])=>`<button type="button" class="link${m===k?' on':''}" data-phm="${k}">${l}</button>`).join(' · ')}</span>`;
+  const note=t=>`<p class="sub" style="margin:6px 0 0">${t}</p>`;
+  const info=note(`Cobertura do Outline: ${nPh} de ${OCNT.ph} filos · ${nCl} de ${OCNT.cl} classes · ${odS.size} de ${OCNT.od} ordens com espécies registradas.`)
+    +(nfN?note(`Excluídos por não serem Fungi (${fmt(nfN)} registros): ${nfx.map(([g,n])=>`${esc(g)} (${fmt(n)})`).join(', ')}.`):'')
+    +(foraRec?note(`${fmt(foraRec)} registros de organismos não-Fungi foram mantidos (opção “Excluir não-Fungi” desligada) e não entram nesta contagem.`):'')
+    +(semRec?note(`${fmt(semRec)} registros sem classificação (nomes ainda não classificados pela rotina semanal).`):'');
+  const phs=Object.keys(P).sort((a,b)=>P[b][m]-P[a][m]);
+  if(!PHSEL||!P[PHSEL])PHSEL=phs[0]||'';
+  const pc=PHSEL?P[PHSEL]:null,ctot=pc?Object.values(pc.cls).reduce((a,c)=>a+c[m],0)||1:1;
+  const crow=pc?Object.entries(pc.cls).filter(([,c])=>c[m]>0).sort((a,b)=>b[1][m]-a[1][m]).map(([cl,c])=>[cl,c[m],cl,`${fmt(c[m])} · ${pct(c[m],ctot)}${c.ods.size?` · ${c.ods.size} ord.`:''}`]):[];
+  const faltam=pc&&OUTL.fungi[PHSEL]?Object.keys(OUTL.fungi[PHSEL]).filter(cl=>cl!=='Incertae sedis'&&!(pc.cls[cl]&&(pc.cls[cl].sp+pc.cls[cl].rec)>0)):[];
+  const sel=`<select id="phSel" aria-label="Escolher o filo">${phs.map(p=>`<option value="${esc(p)}"${p===PHSEL?' selected':''}>${esc(p)}</option>`).join('')}</select>`;
+  return card(T1,met,hbars(rows,'','ph')+info)
+    +card('Classes do filo selecionado',`${sel} · por ${m==='sp'?'espécies':'registros'}`,hbars(crow,'')+(OUTL.fungi[PHSEL]?note(faltam.length?`Classes do Outline ainda sem registro neste filo (${faltam.length}): ${faltam.map(esc).join(', ')}.`:'Todas as classes do Outline para este filo têm registro.'):''));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-phm]');if(b){PHM=b.dataset.phm;DIRTY.bi=1;drawTab('bi')}});
+document.addEventListener('change',e=>{if(e.target.id==='phSel'){PHSEL=e.target.value;DIRTY.bi=1;drawTab('bi')}});
 function renderCharts(sp){
   const top=[...sp].sort((a,b)=>b.n-a.n).map(s=>[s.sci,s.n,s.k]);
   const mon=MONTHS.map((m,i)=>[m,view.filter(o=>+o.date.slice(5,7)===i+1).length,String(i+1).padStart(2,'0')]);
@@ -1459,6 +1543,7 @@ function renderCharts(sp){
     card('Registros por mês (sazonalidade)','Clique numa coluna para filtrar (Ctrl+clique soma ao filtro)',colchart(mon,'mon'))+
     card('Registros por ano','Últimos 30 anos com dados · clique para filtrar',colchart(yrs,'year'))+
     card('Nível taxonômico dos registros','Nível mais baixo em que cada registro foi identificado',hbars(lv,'',"lvl"))+
+    outlineCards(sp)+
     card('Táxons mais registrados',`${fmt(top.length)} táxons · role para ver todos`,hbars(top,'','tax'))+
     card('Observadores (iNaturalist)',`${fmt(ob.length)} observadores · registros do iNaturalist`,hbars(ob,'var(--c-inat)','obs'))+
     card('Coletores principais (herbários)',`${fmt(co.length)} coletores · 1º nome de cada coleta · JABOT, GBIF e SiBBr · estado registrado: Espírito Santo · grafias unificadas`,hbars(co,'var(--c-jabot)','col'))+
@@ -1716,6 +1801,7 @@ function dataRefs(){
     ['GBIF',`GBIF.org (${h}). GBIF Occurrence Data, fungos do Espírito Santo. https://www.gbif.org. Para publicações, gere um download com DOI no GBIF: esta ferramenta consulta a API ao vivo e não cria DOI.`],
     ['SiBBr',`Sistema de Informação sobre a Biodiversidade Brasileira (SiBBr). Ocorrências de fungos. https://www.sibbr.gov.br. Acesso em: ${h}.`],
     ['JABOT (herbário RB e parceiros)',`Instituto de Pesquisas Jardim Botânico do Rio de Janeiro. JABOT, Banco de Dados da Flora e Funga do Brasil. https://jabot.jbrj.gov.br. Acesso em: ${h}.`],
+    ['Outline of Fungi','Wijayawardene NN, Hyde KD, Dai DQ, Sánchez-García M, Goto BT et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. https://doi.org/10.5943/mycosphere/13/1/2'],
     ['speciesLink',`speciesLink network. Centro de Referência em Informação Ambiental (CRIA). https://specieslink.net. Acesso em: ${h}.`],
     ['Funga Capixaba (lista de espécies)','Fraga Junior CAV, Gumboski EL, Feuerstein SC, Cáceres MES, Aptroot A & Magnago AC (2023) Funga Capixaba: Ascomycota and lichen-forming fungi. Rodriguésia 74: e00692022. https://doi.org/10.1590/2175-7860202374044'],
     ['Flora e Funga do Brasil (checklist)','Brazil Flora G (2026). Flora e Funga do Brasil - Lista Oficial. Versão 393.430. Instituto de Pesquisas Jardim Botânico do Rio de Janeiro. Checklist dataset. https://doi.org/10.15468/1mtkaw'],
@@ -1766,6 +1852,10 @@ function renderQuality(){
   const du=Object.values(dupBy).reduce((a,b)=>a+b,0);
   if(du)al.push(`${fmt(du)} registros repetidos entre fontes foram removidos (opção “Remover duplicados”).`);
   if(dropped)al.push(`${fmt(dropped)} registros com coordenadas fora do ES e de Trindade e Martim Vaz foram ignorados (opção “Limitar ao ES e Trindade”).`);
+  if(HR){const nfN=Object.values(dropNF).reduce((a,b)=>a+b,0);
+    if(nfN)al.push(`${fmt(nfN)} registros de organismos que o Outline of Fungi não trata como Fungi foram excluídos: ${Object.entries(dropNF).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`${g} (${fmt(n)})`).join(', ')} (opção “Excluir não-Fungi”).`);
+    const nfK=view.filter(o=>{const c=outOf(o.k);return c&&c.fungi===false}).length;if(nfK)al.push(`${fmt(nfK)} registros de organismos não-Fungi estão sendo mantidos (opção “Excluir não-Fungi” desligada).`);
+    const sc=view.filter(o=>o.k&&!outOf(o.k)).length;if(sc)al.push(`${fmt(sc)} registros ainda sem classificação taxonômica (a rotina semanal classifica nomes novos).`)}
   {const fs=ffbStats(SP.filter(s=>isSpR(s.rank)));if(useFfb&&fs.N)al.push(`${fmt(fs.N)} espécies não constam na Flora e Funga do Brasil (grafia ou táxon fora da lista). Veja a aba Análises.`)}
   if(!al.length)al.push('Nenhum alerta com os filtros atuais.');
   $('#qBody').innerHTML=`<div class="tip">Percentuais calculados sobre os <b>registros filtrados</b>. Verde = bom, amarelo = atenção, rosa = crítico. “Precisão ≤ 1 km” considera só quem informa a precisão da coordenada. ${hbtn('q.cores')}</div>
@@ -1872,8 +1962,8 @@ function openPerson(t,key,label){
 $('#charts').addEventListener('dblclick',e=>{const t=e.target.closest('[data-f]');if(!t)return;const f=t.dataset.f;if(f==='tax')openSpecies(t.dataset.v);else if(f==='obs'||f==='col')openPerson(f,t.dataset.v,t.dataset.l||t.dataset.v)});
 $('#charts').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('[data-f]');if(!t)return;e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,metaKey:e.metaKey}))});
 const qv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-const SP_HEAD=['nome_aceito','nomes_registrados','nome_popular','nivel','registros','observadores_coletores','fontes','primeira_data','ultima_data','link_iNaturalist','link_JABOT','link_GBIF','link_SiBBr','ffb_situacao','ffb_nome_aceito','ffb_ocorre_ES','funga_capixaba_2023'];
-const spCsv=(list,nome)=>dl(nome,'\ufeff'+SP_HEAD.join(',')+'\n'+list.map(s=>[s.sci,[...s.syn].join('; '),s.com,RANK[s.rank]||s.rank,s.n,s.users.size,[...s.srcs].map(x=>SRC[x].n).join('; '),s.first,s.last,...['inat','jabot','gbif','sibbr'].map(k=>s.refs[k]?s.refs[k].uri:''),...ffbCols(s),fcapCol(s)].map(qv).join(',')).join('\n'),'text/csv');
+const SP_HEAD=['nome_aceito','nomes_registrados','nome_popular','nivel','registros','observadores_coletores','fontes','primeira_data','ultima_data','link_iNaturalist','link_JABOT','link_GBIF','link_SiBBr','ffb_situacao','ffb_nome_aceito','ffb_ocorre_ES','funga_capixaba_2023','filo_outline','classe_outline'];
+const spCsv=(list,nome)=>dl(nome,'\ufeff'+SP_HEAD.join(',')+'\n'+list.map(s=>[s.sci,[...s.syn].join('; '),s.com,RANK[s.rank]||s.rank,s.n,s.users.size,[...s.srcs].map(x=>SRC[x].n).join('; '),s.first,s.last,...['inat','jabot','gbif','sibbr'].map(k=>s.refs[k]?s.refs[k].uri:''),...ffbCols(s),fcapCol(s),flOf(s),(c=>c&&c.fungi?c.cl:'')(HR?outOfS(s):null)].map(qv).join(',')).join('\n'),'text/csv');
 $('#dlSp').onclick=()=>spCsv(SP,'funga-capixaba-especies.csv');
 $('#dlSelSp').onclick=()=>{const l=selIn();spCsv(l,'funga-capixaba-especies-selecionadas.csv');toast(`${fmt(l.length)} espécies exportadas`)};
 const selRecs=()=>{const ks=new Set(selIn().map(s=>s.k));return view.filter(o=>ks.has(skey(o)))};
@@ -1951,6 +2041,8 @@ const HELP={
  'c.mes':H('Registros por mês',{w:'Em que meses do ano os registros foram feitos.',c:'Conta os registros pelo mês da data. Clique numa coluna para filtrar.',q:'Só registros com data completa o suficiente para ter mês.'}),
  'c.ano':H('Registros por ano',{w:'Quantos registros por ano, nos últimos 30 anos com dados.',c:'Conta os registros pelo ano da data.',q:'Registros sem data não aparecem.'}),
  'c.nivel':H('Nível taxonômico dos registros',{w:'Até que nível cada registro foi identificado.',c:'Cada registro entra no nível mais baixo em que tem nome: reino, filo, classe, ordem, família, gênero, espécie ou infraespécie. Sem nome, entra em “Sem identificação”.'}),
+ 'c.filos':H('Filos de Fungi (Outline of Fungi)',{w:'A composição da base por filo de Fungi: uma estimativa da representatividade dos grandes grupos.',c:['Cada nome da base recebe uma linhagem (reino, filo, classe, ordem) do GBIF Backbone, consultada pela rotina semanal.','O filo é definido pelo Outline of Fungi (Wijayawardene et al., 2022): primeiro pela ordem, depois pela classe e, por fim, pelo filo informado. Isso atualiza nomes antigos (por exemplo, Cryptomycota e Microsporidia entram em Rozellomycota).','As barras mostram espécies distintas (em nível de espécie ou abaixo) ou registros, com a porcentagem do total de Fungi. Use os botões para alternar e clique numa barra para filtrar o painel pelo filo.'],q:FILT+' Organismos que o Outline não trata como Fungi (Myxomycetes, Oomycota etc.) ficam de fora quando a opção “Excluir não-Fungi” está ligada.',a:'É a composição da base, não da diversidade real: a base reflete onde e o que as pessoas coletam e registram. Nomes sem linhagem no GBIF ficam em “Sem classificação”.',e:()=>OSTAT?`${OSTAT.nPh} de ${OCNT.ph} filos, ${OSTAT.nCl} de ${OCNT.cl} classes e ${OSTAT.nOd} de ${OCNT.od} ordens do Outline têm registro. ${(()=>{const t=Object.entries(OSTAT.P).sort((a,b)=>b[1][OSTAT.m]-a[1][OSTAT.m])[0];return t?`O filo mais representado é ${t[0]} (${Math.round(t[1][OSTAT.m]/OSTAT.tot*100)}%).`:''})()}`:''}),
+ 'c.classes':H('Classes do filo selecionado',{w:'As classes do filo escolhido que têm registros e as classes do Outline que ainda não aparecem.',c:'Mesmo cálculo do gráfico de filos, agora por classe, com o número de ordens registradas em cada uma. A lista “sem registro” compara com as classes que o Outline atribui ao filo.',a:'As classes são as da edição 2021 do Outline. Nomes de classes mais novos aparecem como “(sem classe)”.'}),
  'c.taxons':H('Táxons mais registrados',{w:'Os nomes com mais registros.',c:'Conta registros por táxon (com nomes aceitos agrupados, se a opção estiver ligada) e ordena do maior para o menor.',a:'Gêneros e famílias também entram, quando o registro não foi identificado até espécie.'}),
  'c.obs':H('Observadores (iNaturalist)',{w:'Quem mais registrou no iNaturalist.',c:'Conta registros por usuário do iNaturalist, inclusive os que chegam pelo GBIF.'}),
  'c.col':H('Coletores principais',{w:'Quem mais coletou para os herbários no ES.',c:'Conta cada coleta uma vez para o primeiro nome da lista de coletores. Entram JABOT, GBIF, SiBBr e speciesLink com estado registrado igual a Espírito Santo, com grafias unificadas.'}),
@@ -1994,7 +2086,7 @@ const HELP={
  'q.alt':H('Com altitude',{w:'Proporção dos registros que informam altitude.',c:'registros com altitude ÷ registros.',a:'O iNaturalist não fornece altitude; por isso ele aparece com valor baixo.'}),
  'q.dup':H('Duplicados removidos',{w:'Quantos registros repetidos entre fontes foram descartados.',c:'Um registro de GBIF, SiBBr ou speciesLink é descartado se repetir uma observação do iNaturalist (mesmo número) ou outro registro com mesma espécie, mesma coordenada (4 casas) e mesma data.',a:'Só vale com a opção “Remover duplicados” ligada.'}),
  'q.fora':H('Fora do limite',{w:'Registros ignorados por terem coordenadas fora do ES e de Trindade e Martim Vaz.',c:'A coordenada é comparada com os limites dos municípios capixabas (com uma pequena margem) e com as ilhas de Trindade e Martim Vaz. Se a malha do IBGE ainda não carregou, usa-se uma caixa geográfica em torno do estado. Fora disso, o registro é ignorado.',a:'Só vale com a opção “Limitar ao ES e Trindade” ligada. Geralmente indica coordenada errada na origem.'}),
- 'q.alertas':H('Alertas',{w:'Pontos que merecem correção nas bases de origem.',c:['Menos de 70% com coordenadas, ou menos de 70% identificados até espécie.','Menos de 90% com data.','Registros com coordenada obscurecida, precisão pior que 10 km, ou sem município.','Duplicados removidos e registros fora do limite.','Espécies que não constam na Funga do Brasil.']}),
+ 'q.alertas':H('Alertas',{w:'Pontos que merecem correção nas bases de origem.',c:['Menos de 70% com coordenadas, ou menos de 70% identificados até espécie.','Menos de 90% com data.','Registros com coordenada obscurecida, precisão pior que 10 km, ou sem município.','Duplicados removidos e registros fora do limite.','Espécies que não constam na Funga do Brasil.','Organismos que o Outline of Fungi não trata como Fungi (excluídos ou mantidos) e registros ainda sem classificação taxonômica.']}),
  'q.problemas':H('Registros com problema',{w:'Quantos registros têm ao menos um defeito de dados, com a lista para baixar.',c:'Um registro entra se tiver qualquer destes motivos: sem coordenada, sem data, sem identificação até espécie, precisão pior que 10 km, coordenada obscurecida, sem município, ou sem coletor/observador.'})
 };
 let hmFocus=null;
@@ -2032,7 +2124,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp()});
 initChart();
 loadHash();fillSelects();
 (async()=>{
-  const [base,hasCache]=await Promise.all([loadBase(),cacheLoad(),loadFfbFile(),loadFcap()]);
+  const [base,hasCache]=await Promise.all([loadBase(),cacheLoad(),loadFfbFile(),loadFcap(),loadOutline(),loadTaxonomia()]);
+  if($('#coutl'))$('#coutl').textContent=OUTL?`${OUTL.counts.phyla} filos`:'–';
   if($('#cfcap'))$('#cfcap').textContent=FCAP?fmt(FCAP.size):'–';
   const now=Date.now(),baseTs=base?(Date.parse(base.lastUpdated)||0):0;
   let mode='';

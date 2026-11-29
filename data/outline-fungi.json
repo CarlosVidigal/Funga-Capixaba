@@ -1,0 +1,564 @@
+{
+ "source": "Wijayawardene NN, Hyde KD, Dai DQ, Sánchez-García M, Goto BT et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. doi:10.5943/mycosphere/13/1/2",
+ "note": "Tabelas 2 (Fungi) e 3 (Eumycetozoa, fungus-like). Chaves: filo > classe > ordens. \"Incertae sedis\" agrupa ordens sem classe definida. \"outside\" e \"aliases\" são acréscimos do painel: grupos que bases de dados podem lançar sob Fungi, mas que o Outline não trata como Fungi, e nomes antigos de filos.",
+ "counts": {
+  "phyla": 20,
+  "classes": 80,
+  "orders": 285
+ },
+ "fungi": {
+  "Aphelidiomycota": {
+   "Aphelidiomycetes": [
+    "Aphelidiales"
+   ]
+  },
+  "Ascomycota": {
+   "Archaeorhizomycetes": [
+    "Archaeorhizomycetales"
+   ],
+   "Arthoniomycetes": [
+    "Arthoniales",
+    "Lichenostigmatales"
+   ],
+   "Candelariomycetes": [
+    "Candelariales"
+   ],
+   "Coniocybomycetes": [
+    "Coniocybales"
+   ],
+   "Dothideomycetes": [
+    "Abrothallales",
+    "Acrospermales",
+    "Asterinales",
+    "Aulographales",
+    "Botryosphaeriales",
+    "Aureoconidiellales",
+    "Capnodiales",
+    "Catinellales",
+    "Cladoriellales",
+    "Cladosporiales",
+    "Collemopsidiales",
+    "Comminutisporales",
+    "Coniosporiales",
+    "Dothideales",
+    "Dyfrolomycetales",
+    "Eremithallales",
+    "Eremomycetales",
+    "Gloniales",
+    "Holmiellales",
+    "Homortomycetales",
+    "Hysteriales",
+    "Jahnulales",
+    "Kirschsteiniotheliales",
+    "Lembosinales",
+    "Lichenotheliales",
+    "Microthyriales",
+    "Minutisphaerales",
+    "Monoblastiales",
+    "Murramarangomycetales",
+    "Muyocopronales",
+    "Mycosphaerellales",
+    "Myriangiales",
+    "Mytilinidiales",
+    "Natipusillales",
+    "Neophaeothecales",
+    "Parmulariales",
+    "Patellariales",
+    "Phaeothecales",
+    "Phaeotrichales",
+    "Pleosporales",
+    "Racodiales",
+    "Stigmatodiscales",
+    "Strigulales",
+    "Superstratomycetales",
+    "Trypetheliales",
+    "Tubeufiales",
+    "Valsariales",
+    "Venturiales",
+    "Zeloasperisporiales"
+   ],
+   "Eurotiomycetes": [
+    "Arachnomycetales",
+    "Chaetothyriales",
+    "Coryneliales",
+    "Eurotiales",
+    "Mycocaliciales",
+    "Onygenales",
+    "Phaeomoniellales",
+    "Pyrenulales",
+    "Sclerococcales",
+    "Verrucariales"
+   ],
+   "Geoglossomycetes": [
+    "Geoglossales"
+   ],
+   "Laboulbeniomycetes": [
+    "Herpomycetales",
+    "Laboulbeniales",
+    "Pyxidiophorales"
+   ],
+   "Lecanoromycetes": [
+    "Acarosporales",
+    "Baeomycetales",
+    "Caliciales",
+    "Graphidales",
+    "Gyalectales",
+    "Lecanorales",
+    "Lecideales",
+    "Leprocaulales",
+    "Micropeltidales",
+    "Odontotrematales",
+    "Ostropales",
+    "Peltigerales",
+    "Pertusariales",
+    "Rhizocarpales",
+    "Sarrameanales",
+    "Schaereriales",
+    "Sporastatiales",
+    "Teloschistales",
+    "Thelenellales",
+    "Turquoiseomycetales",
+    "Umbilicariales"
+   ],
+   "Leotiomycetes": [
+    "Chaetomellales",
+    "Helotiales",
+    "Lahmiales",
+    "Lauriomycetales",
+    "Leotiales",
+    "Marthamycetales",
+    "Medeolariales",
+    "Micraspidales",
+    "Phacidiales",
+    "Rhytismatales",
+    "Thelebolales"
+   ],
+   "Lichinomycetes": [
+    "Lichinales"
+   ],
+   "Neolectomycetes": [
+    "Neolectales"
+   ],
+   "Novakomycetes": [
+    "Novakomycetales"
+   ],
+   "Orbiliomycetes": [
+    "Orbiliales"
+   ],
+   "Pezizomycetes": [
+    "Pezizales"
+   ],
+   "Pneumocystomycetes": [
+    "Pneumocystidales"
+   ],
+   "Saccharomycetes": [
+    "Saccharomycetales"
+   ],
+   "Schizosaccharomycetes": [
+    "Schizosaccharomycetales"
+   ],
+   "Sordariomycetes": [
+    "Amphisphaeriales",
+    "Amplistromatales",
+    "Annulatascales",
+    "Atractosporales",
+    "Boliniales",
+    "Calosphaeriales",
+    "Cancellidiales",
+    "Catabotryales",
+    "Cephalothecales",
+    "Chaetosphaeriales",
+    "Coniochaetales",
+    "Conioscyphales",
+    "Coronophorales",
+    "Delonicicolales",
+    "Diaporthales",
+    "Distoseptisporales",
+    "Falcocladiales",
+    "Fuscosporellales",
+    "Glomerellales",
+    "Hypocreales",
+    "Jobellisiales",
+    "Koralionastetales",
+    "Lulworthiales",
+    "Magnaporthales",
+    "Meliolales",
+    "Microascales",
+    "Myrmecridiales",
+    "Ophiostomatales",
+    "Pararamichloridiales",
+    "Parasympodiellales",
+    "Phomatosporales",
+    "Phyllachorales",
+    "Pisorisporiales",
+    "Pleurotheciales",
+    "Pseudodactylariales",
+    "Savoryellales",
+    "Sordariales",
+    "Spathulosporales",
+    "Sporidesmiales",
+    "Tirisporellales",
+    "Togniniales",
+    "Torpedosporales",
+    "Tracyllalales",
+    "Vermiculariopsiellales",
+    "Xenospadicoidales",
+    "Xylariales"
+   ],
+   "Taphrinomycetes": [
+    "Taphrinales"
+   ],
+   "Xylobotryomycetes": [
+    "Xylobotryales"
+   ],
+   "Xylonomycetes": [
+    "Symbiotaphrinales",
+    "Xylonales"
+   ],
+   "Incertae sedis": [
+    "Thelocarpales",
+    "Vezdaeales"
+   ]
+  },
+  "Basidiobolomycota": {
+   "Basidiobolomycetes": [
+    "Basidiobolales"
+   ]
+  },
+  "Basidiomycota": {
+   "Agaricomycetes": [
+    "Agaricales",
+    "Amylocorticiales",
+    "Atheliales",
+    "Auriculariales",
+    "Boletales",
+    "Cantharellales",
+    "Corticiales",
+    "Geastrales",
+    "Gloeophyllales",
+    "Gomphales",
+    "Hymenochaetales",
+    "Hysterangiales",
+    "Jaapiales",
+    "Lepidostromatales",
+    "Phallales",
+    "Polyporales",
+    "Russulales",
+    "Sebacinales",
+    "Stereopsidales",
+    "Thelephorales",
+    "Trechisporales",
+    "Tremellodendropsidales"
+   ],
+   "Agaricostilbomycetes": [
+    "Agaricostilbales"
+   ],
+   "Atractiellomycetes": [
+    "Atractiellales"
+   ],
+   "Bartheletiomycetes": [
+    "Bartheletiales"
+   ],
+   "Classiculomycetes": [
+    "Classiculales"
+   ],
+   "Cryptomycocolacomycetes": [
+    "Cryptomycocolacales"
+   ],
+   "Cystobasidiomycetes": [
+    "Buckleyzymales",
+    "Cystobasidiales",
+    "Erythrobasidiales",
+    "Naohideales",
+    "Sakaguchiales"
+   ],
+   "Dacrymycetes": [
+    "Dacrymycetales",
+    "Unilacrymales"
+   ],
+   "Exobasidiomycetes": [
+    "Ceraceosorales",
+    "Doassansiales",
+    "Entylomatales",
+    "Exobasidiales",
+    "Georgefischeriales",
+    "Golubeviales",
+    "Microstromatales",
+    "Robbauerales",
+    "Tilletiales"
+   ],
+   "Malasseziomycetes": [
+    "Malasseziales"
+   ],
+   "Microbotryomycetes": [
+    "Heitmaniales",
+    "Heterogastridiales",
+    "Kriegeriales",
+    "Leucosporidiales",
+    "Microbotryales",
+    "Rosettozymales",
+    "Sporidiobolales"
+   ],
+   "Mixiomycetes": [
+    "Mixiales"
+   ],
+   "Moniliellomycetes": [
+    "Moniliellales"
+   ],
+   "Pucciniomycetes": [
+    "Helicobasidiales",
+    "Pachnocybales",
+    "Platygloeales",
+    "Pucciniales",
+    "Septobasidiales"
+   ],
+   "Spiculogloeomycetes": [
+    "Spiculogloeales"
+   ],
+   "Tremellomycetes": [
+    "Chionasterales",
+    "Cystofilobasidiales",
+    "Filobasidiales",
+    "Holtermanniales",
+    "Tremellales",
+    "Trichosporonales"
+   ],
+   "Tritirachiomycetes": [
+    "Tritirachiales"
+   ],
+   "Ustilaginomycetes": [
+    "Uleiellales",
+    "Urocystidales",
+    "Ustilaginales",
+    "Violaceomycetales"
+   ],
+   "Wallemiomycetes": [
+    "Geminibasidiales",
+    "Wallemiales"
+   ]
+  },
+  "Blastocladiomycota": {
+   "Blastocladiomycetes": [
+    "Blastocladiales",
+    "Callimastigales",
+    "Catenomycetales"
+   ],
+   "Physodermatomycetes": [
+    "Physodermatales"
+   ]
+  },
+  "Calcarisporiellomycota": {
+   "Calcarisporiellomycetes": [
+    "Calcarisporiellales"
+   ]
+  },
+  "Caulochytriomycota": {
+   "Caulochytriomycetes": [
+    "Caulochytriales"
+   ]
+  },
+  "Chytridiomycota": {
+   "Chytridiomycetes": [
+    "Chytridiales",
+    "Nephridiophagales",
+    "Polyphagales",
+    "Saccopodiales"
+   ],
+   "Cladochytriomycetes": [
+    "Cladochytriales"
+   ],
+   "Lobulomycetes": [
+    "Lobulomycetales"
+   ],
+   "Mesochytriomycetes": [
+    "Gromochytriales",
+    "Mesochytriales"
+   ],
+   "Polychytriomycetes": [
+    "Polychytriales"
+   ],
+   "Rhizophydiomycetes": [
+    "Rhizophydiales"
+   ],
+   "Rhizophlyctidomycetes": [
+    "Rhizophlyctidales"
+   ],
+   "Spizellomycetes": [
+    "Spizellomycetales"
+   ],
+   "Synchytriomycetes": [
+    "Synchytriales"
+   ]
+  },
+  "Entomophthoromycota": {
+   "Entomophthoromycetes": [
+    "Entomophthorales"
+   ],
+   "Neozygitomycetes": [
+    "Neozygitales"
+   ]
+  },
+  "Entorrhizomycota": {
+   "Entorrhizomycetes": [
+    "Entorrhizales",
+    "Talbotiomycetales"
+   ]
+  },
+  "Glomeromycota": {
+   "Archaeosporomycetes": [
+    "Archaeosporales"
+   ],
+   "Glomeromycetes": [
+    "Diversisporales",
+    "Gigasporales",
+    "Glomerales"
+   ],
+   "Paraglomeromycetes": [
+    "Paraglomerales"
+   ]
+  },
+  "Kickxellomycota": {
+   "Asellariomycetes": [
+    "Asellariales"
+   ],
+   "Barbatosporomycetes": [
+    "Barbatosporales"
+   ],
+   "Dimargaritomycetes": [
+    "Dimargaritales"
+   ],
+   "Harpellomycetes": [
+    "Harpellales"
+   ],
+   "Kickxellomycetes": [
+    "Kickxellales"
+   ],
+   "Ramicandelaberomycetes": [
+    "Ramicandelaberales"
+   ]
+  },
+  "Monoblepharomycota": {
+   "Hyaloraphidiomycetes": [
+    "Hyaloraphidiales"
+   ],
+   "Monoblepharidomycetes": [
+    "Monoblepharidales"
+   ]
+  },
+  "Mortierellomycota": {
+   "Mortierellomycetes": [
+    "Mortierellales"
+   ]
+  },
+  "Mucoromycota": {
+   "Endogonomycetes": [
+    "Endogonales"
+   ],
+   "Mucoromycetes": [
+    "Mucorales"
+   ],
+   "Umbelopsidomycetes": [
+    "Umbelopsidales"
+   ]
+  },
+  "Neocallimastigomycota": {
+   "Neocallimastigomycetes": [
+    "Neocallimastigales"
+   ]
+  },
+  "Olpidiomycota": {
+   "Olpidiomycetes": [
+    "Olpidiales"
+   ]
+  },
+  "Rozellomycota": {
+   "Rudimicrosporea": [
+    "Metchnikovellida"
+   ],
+   "Microsporidea": [
+    "Amblyosporida",
+    "Neopereziida",
+    "Ovavesiculida",
+    "Glugeida",
+    "Nosematida"
+   ],
+   "Incertae sedis": [
+    "Chytridiopsida"
+   ]
+  },
+  "Sanchytriomycota": {
+   "Sanchytriomycetes": [
+    "Sanchytriales"
+   ]
+  },
+  "Zoopagomycota": {
+   "Zoopagomycetes": [
+    "Zoopagales"
+   ]
+  }
+ },
+ "fungusLike": {
+  "Eumycetozoa": {
+   "Dictyosteliomycetes": [
+    "Acytosteliales",
+    "Dictyosteliales"
+   ],
+   "Ceratiomyxomycetes": [
+    "Ceratiomyxales"
+   ],
+   "Myxomycetes": [
+    "Cribrariales",
+    "Reticulariales",
+    "Liceales",
+    "Trichiales",
+    "Echinosteliopsidales",
+    "Echinosteliales",
+    "Clastodermatales",
+    "Meridermatales",
+    "Stemonitidales",
+    "Physarales"
+   ]
+  }
+ },
+ "outside": {
+  "Oomycota": "Oomycota (Chromista)",
+  "Oomycetes": "Oomycota (Chromista)",
+  "Peronosporomycetes": "Oomycota (Chromista)",
+  "Saprolegniomycetes": "Oomycota (Chromista)",
+  "Albuginomycetes": "Oomycota (Chromista)",
+  "Myxomycota": "Myxomycetes e afins (Amoebozoa)",
+  "Mycetozoa": "Myxomycetes e afins (Amoebozoa)",
+  "Eumycetozoa": "Myxomycetes e afins (Amoebozoa)",
+  "Myxogastria": "Myxomycetes e afins (Amoebozoa)",
+  "Myxogastrea": "Myxomycetes e afins (Amoebozoa)",
+  "Dictyostelia": "Myxomycetes e afins (Amoebozoa)",
+  "Dictyosteliomycota": "Myxomycetes e afins (Amoebozoa)",
+  "Acrasiomycota": "Myxomycetes e afins (Amoebozoa)",
+  "Amoebozoa": "Myxomycetes e afins (Amoebozoa)",
+  "Evosea": "Myxomycetes e afins (Amoebozoa)",
+  "Discosea": "Myxomycetes e afins (Amoebozoa)",
+  "Tubulinea": "Myxomycetes e afins (Amoebozoa)",
+  "Plasmodiophoromycota": "Plasmodiophoromycota (Rhizaria)",
+  "Plasmodiophoromycetes": "Plasmodiophoromycota (Rhizaria)",
+  "Cercozoa": "Plasmodiophoromycota (Rhizaria)",
+  "Rhizaria": "Plasmodiophoromycota (Rhizaria)",
+  "Endomyxa": "Plasmodiophoromycota (Rhizaria)",
+  "Labyrinthulomycota": "Estramenópilas (Chromista)",
+  "Labyrinthulomycetes": "Estramenópilas (Chromista)",
+  "Hyphochytriomycota": "Estramenópilas (Chromista)",
+  "Hyphochytriomycetes": "Estramenópilas (Chromista)",
+  "Ochrophyta": "Estramenópilas (Chromista)",
+  "Heterokontophyta": "Estramenópilas (Chromista)",
+  "Bigyra": "Estramenópilas (Chromista)",
+  "Pseudofungi": "Estramenópilas (Chromista)"
+ },
+ "aliases": {
+  "Cryptomycota": "Rozellomycota",
+  "Microsporidia": "Rozellomycota",
+  "Microsporidea": "Rozellomycota",
+  "Rudimicrosporea": "Rozellomycota"
+ },
+ "obsolete": {
+  "Zygomycota": "Zygomycota (obsoleto)"
+ }
+}

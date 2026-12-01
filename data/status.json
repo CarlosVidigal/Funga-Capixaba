@@ -1,14 +1,14 @@
 {
-  "lastChecked": "2026-11-29T17:46:56.274Z",
-  "version": 7,
-  "total": 25983,
-  "added": 5,
-  "changed": 3,
-  "removed": 703,
+  "lastChecked": "2026-12-01T12:58:07.286Z",
+  "version": 8,
+  "total": 26725,
+  "added": 742,
+  "changed": 2,
+  "removed": 0,
   "changes": {
     "inat": {
-      "added": 5,
-      "changed": 3,
+      "added": 39,
+      "changed": 2,
       "removed": 0
     },
     "gbif": {
@@ -17,9 +17,9 @@
       "removed": 0
     },
     "splink": {
-      "added": 0,
+      "added": 703,
       "changed": 0,
-      "removed": 703
+      "removed": 0
     }
   },
   "failureReasons": {
@@ -44,8 +44,8 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2319,
-    "novos": 2319,
+    "total": 2333,
+    "novos": 14,
     "semCorrespondencia": 6,
     "changed": true
   }

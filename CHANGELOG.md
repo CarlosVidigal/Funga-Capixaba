@@ -1,0 +1,18 @@
+# Histórico de versões · Funga Capixaba
+
+A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
+
+## 1.1.0 · 29/11/2026
+
+- Nomes científicos: nova opção “Nomes” (sem cultivares, cepas e códigos; ou só espécies válidas). Os códigos UNITE (SH…) e determinações abertas (sp., cf., aff.) deixam de contar como espécies.
+- Nova opção “Excluir amostras ambientais (DNA)”, para tratar o grande número de registros de 2018 (amostras de DNA de solo) e um alerta na aba Qualidade dos dados.
+- Aba Qualidade dos dados: nova tabela de conferência com a Flora e Funga do Brasil, por fonte.
+- Flora e Funga do Brasil: o reino Fungi passa a constar como presente, e níveis intermediários (seção, subgênero, subfamília) não são mais marcados como “não consta”.
+- O plural de táxon passou a ser grafado “taxa”, em itálico.
+- Numeração de versão e histórico de versões no próprio painel e no arquivo CHANGELOG.md; a partir daqui, cada alteração recebe um novo número.
+- Reúne as melhorias feitas desde a 1.0.0: base de dados do repositório com atualização semanal automática; fontes iNaturalist, JABOT, GBIF, SiBBr e speciesLink; Flora e Funga do Brasil (nomes, sinônimos e ocorrência no ES); lista Funga Capixaba (2023); Outline of Fungi (filos e classes) e exclusão de não-Fungi; aba Taxa com seleção e downloads; busca com vários nomes; selecionar/desmarcar tudo nos filtros; caixas “Bases de dados” e “Filtros”; botões “?” com a explicação de cada número; relatório em PDF completo, com bases e referências; selo de copyright.
+
+## 1.0.0 · 2026
+
+- Versão inicial do painel.
+

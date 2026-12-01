@@ -64,6 +64,9 @@ input,select,button{font:inherit;color:var(--ink)}
 .msa button:hover{background:var(--tint)}
 .seal{display:flex;gap:12px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;line-height:1.5}
 .sealmark{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--brand-d);color:var(--brand-d);display:inline-flex;align-items:center;justify-content:center;font:700 16px/1 Inter,sans-serif}
+.sc select{border:0;background:transparent;font:inherit;font-weight:600;color:var(--brand-d);max-width:220px}
+.qh{margin:18px 0 6px;font-size:15px;color:var(--brand-d)}
+.ver{margin-top:10px}.ver summary{cursor:pointer;font-weight:700;color:var(--brand-d)}.ver h3{font-size:14px;margin:12px 0 4px}.ver ul{margin:4px 0;padding-left:20px;font-size:13.5px;line-height:1.5}
 .phm button.on{font-weight:800;text-decoration:none;color:var(--brand-d)}
 .card .sub select{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .rpt{display:none}
@@ -306,6 +309,8 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
     <div class="chips">
       <label class="sc"><input type="checkbox" id="udup" checked>Remover duplicados</label>
       <label class="sc"><input type="checkbox" id="unf" checked>Excluir não-Fungi (Outline)</label>
+      <label class="sc" title="Nomes científicos aceitos: sem cultivares, cepas e códigos remove nomes como Agaricus bisporus 'Brown', cepas (CBS 123), códigos UNITE (SH…) e determinações abertas (sp., cf., aff.). Só espécies válidas mantém apenas registros identificados até espécie com nome binomial válido."><span>Nomes:</span> <select id="unm" aria-label="Nomes aceitos"><option value="todos">todos</option><option value="limpar" selected>sem cultivares, cepas e códigos</option><option value="especies">só espécies válidas</option></select></label>
+      <label class="sc" title="Remove registros de amostras ambientais (MATERIAL_SAMPLE, em geral DNA de solo). Eles costumam vir de poucos locais e datas e podem inflar anos e meses."><input type="checkbox" id="uamb"> Excluir amostras ambientais (DNA)</label>
       <label class="sc" title="Ignora registros com coordenadas fora do estado e das ilhas de Trindade e Martim Vaz"><input type="checkbox" id="ulim" checked>Limitar ao ES e Trindade</label>
       <label class="sc" title="Usa o GBIF Backbone para juntar sinônimos e variações de grafia do mesmo nome"><input type="checkbox" id="utax" checked>Unir sinônimos (GBIF)</label>
       <label class="sc" title="Cores das fontes distinguíveis por quem tem daltonismo"><input type="checkbox" id="ucb">Paleta para daltonismo</label>
@@ -445,7 +450,7 @@ body.mapfull{overflow:hidden}body.mapfull #t-map{position:fixed;inset:0;z-index:
 </main>
 <div class="printinfo" id="printtail"></div>
 <footer class="foot">
-  <div>Autor: <b>Dr. Carlos Augusto Vidigal Fraga Jr.</b> · Projeto Funga Capixaba</div>
+  <div>Autor: <b>Dr. Carlos Augusto Vidigal Fraga Jr.</b> · Projeto Funga Capixaba · <span id="verfoot"></span></div>
   <div><a href="https://www.instagram.com/fungacapixaba/" target="_blank" rel="noopener">Instagram @fungacapixaba</a> · <a href="https://www.inaturalist.org/projects/funga-capixaba" target="_blank" rel="noopener">Projeto no iNaturalist</a> · Fontes: iNaturalist, JABOT, GBIF, SiBBr, speciesLink, Flora e Funga do Brasil, Funga Capixaba (Fraga Jr. et al., 2023), Outline of Fungi (Wijayawardene et al., 2022) e IBGE (limites municipais)</div>
   <div class="seal"><span class="sealmark" aria-hidden="true">©</span><span><b>© 2026 Carlos Augusto Vidigal Fraga Jr. Todos os direitos reservados.</b> Projeto individual, em constante aprimoramento. É proibida a cópia, a reprodução, a modificação ou a redistribuição, total ou parcial, do código, do design e dos textos desta página sem autorização prévia e por escrito do autor. Os dados exibidos pertencem às suas fontes originais. <a href="https://github.com/CarlosVidigal/Funga-Capixaba/blob/main/LICENSE" target="_blank" rel="noopener">Licença</a></span></div>
 </footer>
@@ -522,7 +527,7 @@ function slimSibbr(o){
 
 /* consolida as fontes ativas, removendo duplicados (prioridade: iNaturalist > GBIF > SiBBr) */
 /* ---------- Outline of Fungi: referência para filos, classes e ordens; linhagem de cada táxon (data/taxonomia.json) ---------- */
-let OUTL=null,HR=null,HRINFO=null,dropNF={};
+let OUTL=null,HR=null,HRINFO=null,dropNF={},dropNM={},dropAMB=0;
 const OCK=new Map(),ONF={},OORD={},OCLS={},OPHY={},OALI={},OOBS={},OCNT={ph:0,cl:0,od:0};
 function outBuild(j){
   OUTL=j;
@@ -563,10 +568,37 @@ function phOpts(){
   if(OUTL&&OUTL.obsolete)Object.values(OUTL.obsolete).forEach(p=>l.push([p,p]));
   return [...l,['Sem filo definido','Sem filo definido'],['Fora de Fungi','Fora de Fungi (não-Fungi)'],['Sem classificação','Sem classificação']];
 }
+/* validade do nome científico: cultivares, cepas, códigos (SH… do UNITE) e determinações abertas não são nomes válidos de espécie.
+   Nomes com autoria (Polyporus crocatus Fr.), variedades sem “var.” e complexos de espécies do iNaturalist são aceitos. */
+const NM_RANKS_SP=['species','subspecies','variety','form','hybrid','complex'],NM_INFRA=['subspecies','variety','form'];
+function nomeProblema(o,modo){
+  const n=String(o.sci||'').trim();
+  if(!n)return modo==='especies'?'sem nome':'';
+  const sp=NM_RANKS_SP.includes(o.rank);
+  let r='';
+  if(/\d/.test(n))r='código, cepa ou autoria com data no nome (ex.: SH…, CBS 123)';
+  else if(/['"“”‘’]|\b(cv|cultivar|strain|str|isolate|clone)\b\.?/i.test(n))r='cultivar, cepa ou nome informal (aspas)';
+  else if(/\b(sp|spp|cf|aff|indet|ined)\b\.?|,/i.test(n))r='determinação aberta (sp., cf., aff.)';
+  else{
+    const G='[A-ZÀ-Þ][a-zà-ÿ-]+',E='×?[a-zà-ÿ-]+',AU='( (\\(|[A-ZÀ-Þ]).*)?';
+    const w=n.split(/\s+/);
+    if(!/^[A-ZÀ-Þ][A-Za-zà-ÿ-]+$/.test(w[0]))r='nome fora do padrão';
+    else if(sp){
+      const bin=new RegExp('^'+G+' '+E+'( (subsp|ssp|var|f|fo|forma|subvar|nothosubsp)\\.? '+E+')?'+AU+'$').test(n);
+      const tri=NM_INFRA.includes(o.rank)&&new RegExp('^'+G+' '+E+' '+E+AU+'$').test(n);
+      if(!((bin||tri)&&w[1]!==w[0].toLowerCase())){
+        const gen=new RegExp('^'+G+AU+'$').test(n);   /* gênero (com autor) lançado como espécie: no modo “limpar” é nome válido de gênero */
+        if(!(modo==='limpar'&&gen))r='nome de espécie fora do padrão';
+      }
+    }else if(['kingdom','phylum','subphylum','class','subclass','order','suborder','family','subfamily','tribe','genus'].includes(o.rank)&&!new RegExp('^[A-ZÀ-Þ][A-Za-zà-ÿ-]+'+AU+'$').test(n))r='nome fora do padrão';
+  }
+  if(!r&&modo==='especies'&&!(isSpR(o.rank)||o.rank==='hybrid'))r='não é nível de espécie';
+  return r;
+}
 function build(){
   const on=s=>$('#u'+s).checked,dedup=$('#udup').checked;
-  const inatIds=new Set(raw.inat.map(o=>o.oid)),seen=new Set(),lim=$('#ulim').checked,nfo=$('#unf').checked;
-  all=[];dropped=0;dupBy={};dropBy={};dropNF={};
+  const inatIds=new Set(raw.inat.map(o=>o.oid)),seen=new Set(),lim=$('#ulim').checked,nfo=$('#unf').checked,nmo=$('#unm').value,amb=$('#uamb').checked;
+  all=[];dropped=0;dupBy={};dropBy={};dropNF={};dropNM={};dropAMB=0;
   /* JABOT chega por duas vias (GBIF e SiBBr), então cada via é tratada como um grupo na remoção de duplicados */
   for(const [s,via] of [['inat'],['jabot','gbif'],['jabot','sibbr'],['gbif'],['sibbr'],['splink']]){
     if(!on(s))continue;
@@ -575,6 +607,8 @@ function build(){
       if(via&&o.via!==via)continue;
       if(lim&&!regionOk(o)){dropped++;dropBy[s]=(dropBy[s]||0)+1;continue}
       if(nfo&&HR){const c=outOf(o.k);if(c&&c.fungi===false){dropNF[c.g]=(dropNF[c.g]||0)+1;continue}}   /* organismos que o Outline não trata como Fungi */
+      if(nmo!=='todos'){const why=nomeProblema(o,nmo);if(why){dropNM[why]=(dropNM[why]||0)+1;continue}}
+      if(amb&&/MATERIAL_SAMPLE/.test(o.ds||'')){dropAMB++;continue}
       if(dedup&&s!=='inat'){
         if(o.inatId&&on('inat')&&inatIds.has(o.inatId)){dupBy[s]=(dupBy[s]||0)+1;continue}
         const c=o.lat!==null&&o.date&&o.k?`${o.k}|${(+o.lat).toFixed(4)}|${(+o.lng).toFixed(4)}|${o.date}`:'';
@@ -594,7 +628,7 @@ function renderSrc(){
   st.jabot=(st.gbif==='load'||st.sibbr==='load')?'load':(st.gbif==='err'&&st.sibbr==='err')?'err':'ok';
   for(const s in raw)$('#c'+s).textContent=st[s]==='err'?'erro':fmt(raw[s].length)+(st[s]==='load'?'…':'');
   const busy=Object.values(st).includes('load'),T=tot.inat+tot.gbif+tot.sibbr+tot.splink,L=raw.inat.length+raw.jabot.length+raw.gbif.length+raw.sibbr.length+raw.splink.length;
-  $('#status').textContent=busy?`Carregando fontes… ${fmt(L)} registros baixados`:`${fmt(all.length)} registros · dados de ${new Date(DATA_TS||Date.now()).toLocaleString('pt-BR')}${BASE&&!LIVE?' · base v'+BASE.version:''}${dropped?` · ${fmt(dropped)} fora do limite do ES ignorados`:''}${(n=>n?` · ${fmt(n)} não-Fungi excluídos (Outline)`:'')(Object.values(dropNF).reduce((a,b)=>a+b,0))}`;
+  $('#status').textContent=busy?`Carregando fontes… ${fmt(L)} registros baixados`:`${fmt(all.length)} registros · dados de ${new Date(DATA_TS||Date.now()).toLocaleString('pt-BR')}${BASE&&!LIVE?' · base v'+BASE.version:''}${dropped?` · ${fmt(dropped)} fora do limite do ES ignorados`:''}${(n=>n?` · ${fmt(n)} não-Fungi excluídos (Outline)`:'')(Object.values(dropNF).reduce((a,b)=>a+b,0))}${(n=>n?` · ${fmt(n)} com nome inválido excluídos`:'')(Object.values(dropNM).reduce((a,b)=>a+b,0))}${dropAMB?` · ${fmt(dropAMB)} amostras ambientais excluídas`:''}`;
   $('#prog').style.width=busy?Math.min(95,T?L/T*100:5)+'%':'100%';
   fillSelects();
 }
@@ -1010,7 +1044,7 @@ $('#q').addEventListener('keydown',e=>{
 $('#q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[,;\n]/.test(t)){e.preventDefault();qAdd(t);$('#q').value='';ua()}});
 $('#qtags').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(!b)return;QS.splice(+b.dataset.qi,1);qDraw();ua()});
 $('#reset').onclick=()=>{$('#q').value='';QS.length=0;qDraw();$('#fGeo').value='';MSK.forEach(k=>{MS[k].sel.clear();msDraw(k)});selK=null;selP=null;clearArea();$('#views').value='';$('#delView').hidden=true;ua()};
-['#uinat','#ujabot','#ugbif','#usibbr','#usplink','#udup','#ulim','#unf'].forEach(s=>$(s).addEventListener('change',()=>refresh(true)));
+['#uinat','#ujabot','#ugbif','#usibbr','#usplink','#udup','#ulim','#unf','#unm','#uamb'].forEach(s=>$(s).addEventListener('change',()=>refresh(true)));
 
 
 /* ---------- filtros ativos, link com filtros, visões salvas ---------- */
@@ -1053,7 +1087,7 @@ function rptBases(){
   const defs=[['inat','iNaturalist','Projeto Funga Capixaba (iNaturalist)','uinat'],['jabot','JABOT','Herbário RB (Jardim Botânico do Rio de Janeiro) e parceiros, via GBIF e SiBBr','ujabot'],['gbif','GBIF','Ocorrências de fungos do Espírito Santo, API do GBIF','ugbif'],['sibbr','SiBBr','Sistema de Informação sobre a Biodiversidade Brasileira','usibbr'],['splink','speciesLink','Rede speciesLink (CRIA)','usplink']];
   const rows=defs.map(([k,n,d,u])=>`<tr><td><b>${n}</b></td><td>${esc(d)}</td><td>${$('#'+u).checked?'incluída':'desligada'}</td><td class="num">${fmt(raw[k].length)}</td><td class="num">${fmt(all.filter(o=>o.src===k).length)}</td><td class="num">${fmt(view.filter(o=>o.src===k).length)}</td></tr>`).join('');
   const ffb=FFB_FILE?`arquivo do IPT do JBRJ de ${dBR(FFB_INFO.generated)} · ${fmt((FFB_INFO.counts&&FFB_INFO.counts.names)||Object.keys(FFB).length)} nomes de fungos`:'consulta ao GBIF (cópia da Flora do Brasil)';
-  const comp=[['Flora e Funga do Brasil (JBRJ)',useFfb?'ativa':'desligada',ffb],['Funga Capixaba (Fraga Jr. et al., 2023)',FCAP?'carregada':'não carregada',FCAP?`${fmt(FCAP.size)} espécies da lista`:'—'],['Outline of Fungi (Wijayawardene et al., 2022)',OUTL?(HR?'ativo':'sem classificação dos táxons'):'não carregado',OUTL?`${OCNT.ph} filos · ${OCNT.cl} classes · ${OCNT.od} ordens${HRINFO?` · linhagem de ${fmt(Object.keys(HR).length)} nomes (GBIF Backbone)`:''}; não-Fungi excluídos: ${$('#unf').checked?fmt(Object.values(dropNF).reduce((a,b)=>a+b,0))+' registros':'opção desligada'}`:'—'],['IBGE, limites municipais',MUN.ready?'carregados':'indisponíveis','usados para identificar o município de cada registro']];
+  const comp=[['Flora e Funga do Brasil (JBRJ)',useFfb?'ativa':'desligada',ffb],['Funga Capixaba (Fraga Jr. et al., 2023)',FCAP?'carregada':'não carregada',FCAP?`${fmt(FCAP.size)} espécies da lista`:'—'],['Outline of Fungi (Wijayawardene et al., 2022)',OUTL?(HR?'ativo':'sem classificação dos <i>taxa</i>'):'não carregado',OUTL?`${OCNT.ph} filos · ${OCNT.cl} classes · ${OCNT.od} ordens${HRINFO?` · linhagem de ${fmt(Object.keys(HR).length)} nomes (GBIF Backbone)`:''}; não-Fungi excluídos: ${$('#unf').checked?fmt(Object.values(dropNF).reduce((a,b)=>a+b,0))+' registros':'opção desligada'}`:'—'],['IBGE, limites municipais',MUN.ready?'carregados':'indisponíveis','usados para identificar o município de cada registro']];
   return `<table><tr><th>Base</th><th>Origem</th><th>Situação</th><th>Registros baixados</th><th>Após tratamento</th><th>Nos filtros atuais</th></tr>${rows}</table>
   <table style="margin-top:6px"><tr><th>Referência complementar</th><th>Situação</th><th>Detalhe</th></tr>${comp.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
 }
@@ -1066,11 +1100,11 @@ function reportPrepare(){
   const quando=new Date().toLocaleString('pt-BR'),dados=BASE&&!LIVE?`Base do repositório v${BASE.version}, atualizada em ${dBR(BASE.lastUpdated)}`:`Consulta direta às fontes em ${new Date(DATA_TS||Date.now()).toLocaleString('pt-BR')}`;
   const top=[...SP].sort((a,b)=>b.n-a.n).slice(0,40);
   $('#printinfo').innerHTML=`<h1>Funga Capixaba · relatório</h1>
-  <div>Gerado em ${quando} · ${esc(APP.autor.titulo)} ${esc(APP.autor.nome)} · ${esc(dados)}</div>
+  <div>Gerado em ${quando} · versão ${APP.versao} · ${esc(APP.autor.titulo)} ${esc(APP.autor.nome)} · ${esc(dados)}</div>
   <h2>Bases consultadas</h2>${rptBases()}
-  <div style="margin-top:4px">Tratamento: duplicados entre fontes ${$('#udup').checked?`removidos (${fmt(dupT())})`:'mantidos'} · limite ao ES e a Trindade ${$('#ulim').checked?`ligado (${fmt(dropped)} registros fora do limite ignorados)`:'desligado'} · nomes ${$('#utax').checked?'unidos pelo GBIF Backbone (sinônimos)':'como informados'}.</div>
+  <div style="margin-top:4px">Tratamento: duplicados entre fontes ${$('#udup').checked?`removidos (${fmt(dupT())})`:'mantidos'} · limite ao ES e a Trindade ${$('#ulim').checked?`ligado (${fmt(dropped)} registros fora do limite ignorados)`:'desligado'} · nomes ${$('#utax').checked?'unidos pelo GBIF Backbone (sinônimos)':'como informados'}.<br>Nomes científicos: ${{todos:'todos aceitos',limpar:'sem cultivares, cepas, códigos e determinações abertas',especies:'somente nomes válidos de espécie'}[$('#unm').value]} (${fmt(Object.values(dropNM).reduce((a,b)=>a+b,0))} registros excluídos)${$('#uamb').checked?` · amostras ambientais excluídas (${fmt(dropAMB)})`:''}.</div>
   <h2>Filtros aplicados</h2><div>${ACT.length?ACT.map(c=>esc(c[0])).join(' · '):'Nenhum filtro: todos os registros da base tratada.'}<br>${fmt(view.length)} de ${fmt(all.length)} registros.</div>`;
-  $('#printtail').innerHTML=`<h2 class="rpt">Táxons mais registrados</h2>
+  $('#printtail').innerHTML=`<h2 class="rpt"><i>Taxa</i> mais registrados</h2>
   <table><tr><th>Táxon</th><th>Nível</th><th>Registros</th><th>Fontes</th><th>Funga do Brasil</th><th>Funga Capixaba (2023)</th></tr>${top.map(s=>`<tr><td><i>${esc(s.sci)}</i></td><td>${esc(RANK[s.rank]||s.rank)}</td><td class="num">${fmt(s.n)}</td><td>${[...s.srcs].map(x=>SRC[x].n).join(', ')}</td><td>${ffbBadge(s)}</td><td>${fcapBadge(s)}</td></tr>`).join('')}</table>
   <h2>Referências das bases consultadas</h2><ol>${dataRefs().map(r=>`<li><b>${esc(r[0])}.</b> ${esc(r[1])}</li>`).join('')}</ol>
   <h2>Como citar este painel</h2><div>${esc(citeShort())}</div>
@@ -1383,7 +1417,7 @@ function render(){
   const geo=view.filter(o=>o.lat!==null).length;
   const res=view.filter(o=>o.grade==='research').length;
   $('#kpis').innerHTML=[
-    [fmt(view.length),'registros'],[fmt(nSp),'espécies identificadas'],[fmt(sp.length),'táxons distintos'],
+    [fmt(view.length),'registros'],[fmt(nSp),'espécies identificadas'],[fmt(sp.length),'<i>taxa</i> distintos'],
     [fmt(nObs),'observadores (iNat)'],[fmt(nCol),'coletores (herbários)'],[fmt(geo),'georreferenciados'],[(gN=>gN?Math.round(res/gN*100)+'%':'–')(view.filter(o=>o.grade).length),'grau de pesquisa (iNat)']
   ].map(([a,b])=>`<div class="kpi">${hbtn(KPK[b])}<b>${a}</b><span>${b}</span></div>`).join('');
   renderActive();
@@ -1407,7 +1441,7 @@ function renderSpecies(sp){
   sp.sort((a,b)=>{const x=val(a),y=val(b);return(x>y?1:x<y?-1:0)*sort.d});
   const pages=Math.max(1,Math.ceil(sp.length/PS));spPage=Math.min(spPage,pages-1);
   const rows=sp.slice(spPage*PS,(spPage+1)*PS);PAGE_ROWS=rows;
-  $('#spCount').textContent=`${fmt(sp.length)} táxons${useTax?' · nomes aceitos pelo GBIF (sinônimos unidos)':''} · clique no nome para abrir a ficha`;
+  $('#spCount').innerHTML=`${fmt(sp.length)} <i>taxa</i>${useTax?' · nomes aceitos pelo GBIF (sinônimos unidos)':''} · clique no nome para abrir a ficha`;
   $('#spBody').innerHTML=rows.length?rows.map(s=>`<tr><td class="chk"><input type="checkbox" class="selSp" data-sk="${esc(s.k)}" ${SEL.has(s.k)?'checked':''} aria-label="Selecionar ${esc(s.sci)}"></td><td>${s.ph?`<img loading="lazy" src="${esc(s.ph)}" alt="">`:''}</td>
     <td class="ell" title="${esc(s.sci)}"><button class="link sp" data-sp="${esc(s.k)}"><em class="sci">${esc(s.sci)}</em></button>${s.syn.size>1?` <small title="Nomes unidos: ${esc([...s.syn].join('; '))}">+${s.syn.size-1} sin.</small>`:''}</td><td class="ell" title="${esc(s.com)}">${esc(s.com)}</td><td>${esc(RANK[s.rank]||s.rank)}</td><td>${esc(s.fl||'')}</td>
     <td class="num">${fmt(s.n)}</td><td class="num">${s.users.size}</td><td>${[...s.srcs].map(x=>`<i class="dot" title="${SRC[x].n}" style="background:${SRC[x].c}"></i>`).join('')}</td><td>${esc(s.last)}</td><td>${refLinks(s)}</td><td>${ffbBadge(s)}</td><td>${isFunga2023(s)}</td>
@@ -1489,19 +1523,19 @@ function altCard(){   /* altitude: GBIF e SiBBr informam; iNaturalist não */
   return card('Altitude dos registros',`${fmt(v.length)} registros com altitude (${view.length?Math.round(v.length/view.length*100):0}%) · informada por GBIF e SiBBr; o iNaturalist não fornece`,hbars(B.map(([a,b,l])=>[l,v.filter(o=>o.alt>=a&&o.alt<b).length,l]),'var(--c-gbif)'));
 }
 const hbtn=k=>k?`<button type="button" class="hlp" data-h="${k}" aria-label="Como este dado é calculado" title="Como é calculado">?</button>`:'';
-const HK={'Registros por mês (sazonalidade)':'c.mes','Registros por ano':'c.ano','Nível taxonômico dos registros':'c.nivel','Filos de Fungi (Outline of Fungi)':'c.filos','Classes do filo selecionado':'c.classes','Táxons mais registrados':'c.taxons','Observadores (iNaturalist)':'c.obs','Coletores principais (herbários)':'c.col','Coletores adicionais':'c.add','Herbários capixabas':'c.herbes','Herbários (instituição)':'c.herb','Municípios · iNaturalist':'c.mun','Municípios · coletas em herbários':'c.mun','Grau de qualidade (iNaturalist)':'c.grau','Registros por fonte':'c.fonte','Altitude dos registros':'c.alt',
+const HK={'Registros por mês (sazonalidade)':'c.mes','Registros por ano':'c.ano','Nível taxonômico dos registros':'c.nivel','Filos de Fungi (Outline of Fungi)':'c.filos','Classes do filo selecionado':'c.classes','<i>Taxa</i> mais registrados':'c.taxons','Observadores (iNaturalist)':'c.obs','Coletores principais (herbários)':'c.col','Coletores adicionais':'c.add','Herbários capixabas':'c.herbes','Herbários (instituição)':'c.herb','Municípios · iNaturalist':'c.mun','Municípios · coletas em herbários':'c.mun','Grau de qualidade (iNaturalist)':'c.grau','Registros por fonte':'c.fonte','Altitude dos registros':'c.alt',
  'Curva de acumulação por ano':'a.curvaano','Curva de acumulação por esforço':'a.curvaesf','Fenologia':'a.feno','Municípios menos amostrados':'a.munlow','Primeiros registros mais antigos':'a.primeiros','Novas na base (últimos 5 anos)':'a.novas','Espécies com um único registro':'a.unicas',
  'Comparação com a lista de referência':'a.ref','Ainda sem registro':'a.ref','Registrados e ausentes da lista':'a.ref',
  'Flora e Funga do Brasil: conferência de nomes':'f.conf','Possíveis novos registros para o ES':'f.novos','Sinônimos na Funga do Brasil':'f.sin','Não constam na Funga do Brasil':'f.nc',
  'Alertas':'q.alertas','Registros com problema':'q.problemas'};
-const KPK={'registros':'k.reg','espécies identificadas':'k.esp','táxons distintos':'k.tax','observadores (iNat)':'k.obs','coletores (herbários)':'k.col','georreferenciados':'k.geo','grau de pesquisa (iNat)':'k.grau',
+const KPK={'registros':'k.reg','espécies identificadas':'k.esp','<i>taxa</i> distintos':'k.tax','observadores (iNat)':'k.obs','coletores (herbários)':'k.col','georreferenciados':'k.geo','grau de pesquisa (iNat)':'k.grau',
  'riqueza observada (espécies)':'a.S','riqueza estimada (Chao1)':'a.chao','completude do inventário':'a.comp','espécies com 1 registro':'a.f1','espécies com 2 registros':'a.f2'};
 function card(t,sub,body){const k=HK[t];return `<div class="card"><h3>${t}${k?hbtn(k):''}</h3>${sub?`<p class="sub">${sub}</p>`:''}${body}</div>`}
 let PHM='sp',PHSEL='',OSTAT=null;
 function outlineCards(sp){
   const T1='Filos de Fungi (Outline of Fungi)';
   if(!OUTL)return card(T1,'Referência não carregada','<p style="font-size:13px;margin:0">O arquivo <code>data/outline-fungi.json</code> não foi encontrado.</p>');
-  if(!HR)return card(T1,'Aguardando a classificação dos táxons','<p style="font-size:13px;margin:0">A classificação vem da rotina semanal do GitHub (arquivo <code>data/taxonomia.json</code>). Em <b>Actions → Atualizar Base Funga Capixaba → Run workflow</b>, rode a atualização e recarregue a página (Ctrl+F5).</p>');
+  if(!HR)return card(T1,'Aguardando a classificação dos <i>taxa</i>','<p style="font-size:13px;margin:0">A classificação vem da rotina semanal do GitHub (arquivo <code>data/taxonomia.json</code>). Em <b>Actions → Atualizar Base Funga Capixaba → Run workflow</b>, rode a atualização e recarregue a página (Ctrl+F5).</p>');
   const P={},get=ph=>P[ph]||(P[ph]={sp:0,rec:0,cls:{}}),gc=(ph,cl)=>{const p=get(ph);return p.cls[cl]||(p.cls[cl]={sp:0,rec:0,ods:new Set()})};
   let semRec=0,foraRec=0;
   sp.filter(s=>isSpR(s.rank)).forEach(s=>{const c=outOfS(s);if(!c||!c.fungi)return;const ph=c.ph||'Sem filo definido',k=gc(ph,c.cl||'(sem classe)');get(ph).sp++;k.sp++;if(c.od)k.ods.add(c.od)});
@@ -1544,7 +1578,7 @@ function renderCharts(sp){
     card('Registros por ano','Últimos 30 anos com dados · clique para filtrar',colchart(yrs,'year'))+
     card('Nível taxonômico dos registros','Nível mais baixo em que cada registro foi identificado',hbars(lv,'',"lvl"))+
     outlineCards(sp)+
-    card('Táxons mais registrados',`${fmt(top.length)} táxons · role para ver todos`,hbars(top,'','tax'))+
+    card('<i>Taxa</i> mais registrados',`${fmt(top.length)} <i>taxa</i> · role para ver todos`,hbars(top,'','tax'))+
     card('Observadores (iNaturalist)',`${fmt(ob.length)} observadores · registros do iNaturalist`,hbars(ob,'var(--c-inat)','obs'))+
     card('Coletores principais (herbários)',`${fmt(co.length)} coletores · 1º nome de cada coleta · JABOT, GBIF e SiBBr · estado registrado: Espírito Santo · grafias unificadas`,hbars(co,'var(--c-jabot)','col'))+
     card('Coletores adicionais',`${fmt(ad.length)} pessoas · acompanharam a coleta, sem serem o coletor principal`,hbars(ad,'var(--brand)','add'))+
@@ -1623,7 +1657,20 @@ function ffbHigher(s){   /* táxon acima de espécie: o nome existe na lista ofi
   if(s.rank==='genus'){if(!FFB_GEN){FFB_GEN={};for(const [k,e] of Object.entries(FFB)){if(e.s!=='A')continue;const g=k.split(' ')[0],c=FFB_GEN[g];FFB_GEN[g]=c===1||e.es===1?1:(c===0||e.es===0)?0:-1}}const v=FFB_GEN[key];return v===undefined?{s:'N',h:1}:{s:'A',es:v,h:1}}
   return {s:'?',h:1};   /* família e acima: precisa do arquivo atualizado pela rotina semanal */
 }
-const ffbEntry=s=>(s&&s.rank&&FFB_HI.includes(s.rank))?ffbHigher(s):ffbForNames(s.syn);
+let FFB_KG=null;
+function ffbKingdom(s){   /* reino: "Fungi" consta na lista oficial (a lista é de fungos); outro reino, não */
+  if(!FFB_FILE)return null;
+  if(keyOf(String(s.sci||''))!=='fungi')return{s:'N',h:1};
+  if(FFB_KG===null){let es=-1;for(const e of Object.values(FFB)){if(e.s!=='A')continue;if(e.es===1){es=1;break}if(e.es===0)es=0}FFB_KG=es}
+  return{s:'A',es:FFB_KG,h:1};
+}
+const ffbEntry=s=>{
+  if(!s||!s.rank)return ffbForNames(s.syn);
+  if(s.rank==='kingdom')return ffbKingdom(s);
+  if(FFB_HI.includes(s.rank))return ffbHigher(s);
+  if(!isSpR(s.rank)&&s.rank!=='hybrid')return null;   /* seção, subgênero, subfamília etc.: sem conferência na lista */
+  return ffbForNames(s.syn);
+};
 function ffbBadge(s){
   if(!useFfb)return '–';
   const e=ffbEntry(s);
@@ -1693,7 +1740,7 @@ async function loadFfbFile(){
     const j=await r.json();if(!j||!j.names)return false;
     for(const k in FFB)delete FFB[k];
     for(const [k,v] of Object.entries(j.names))FFB[k]={s:v[0],a:v[1]||'',es:v[2]};
-    FFB_FILE=true;FFB_INFO=j;FFB_GEN=null;return true;
+    FFB_FILE=true;FFB_INFO=j;FFB_GEN=null;FFB_KG=null;return true;
   }catch(e){return false}
 }
 
@@ -1730,8 +1777,9 @@ function fcapBadge(s){
     :'<span class="bdg" title="Não consta na lista de Fraga Jr et al. (2023), que cobre Ascomycota e fungos liquenizados. Em outros grupos a ausência pode refletir só o escopo da lista; em Ascomycota, pode ser um acréscimo à lista.">não consta</span>';
 }
 
+const VERSOES=[{v:'1.1.0',d:'29/11/2026',i:['Nomes científicos: nova opção “Nomes” (sem cultivares, cepas e códigos; ou só espécies válidas). Os códigos UNITE (SH…) e determinações abertas (sp., cf., aff.) deixam de contar como espécies.','Nova opção “Excluir amostras ambientais (DNA)”, para tratar o grande número de registros de 2018 (amostras de DNA de solo) e um alerta na aba Qualidade dos dados.','Aba Qualidade dos dados: nova tabela de conferência com a Flora e Funga do Brasil, por fonte.','Flora e Funga do Brasil: o reino Fungi passa a constar como presente, e níveis intermediários (seção, subgênero, subfamília) não são mais marcados como “não consta”.','O plural de táxon passou a ser grafado “taxa”, em itálico.','Numeração de versão e histórico de versões no próprio painel e no arquivo CHANGELOG.md; a partir daqui, cada alteração recebe um novo número.','Reúne as melhorias feitas desde a 1.0.0: base de dados do repositório com atualização semanal automática; fontes iNaturalist, JABOT, GBIF, SiBBr e speciesLink; Flora e Funga do Brasil (nomes, sinônimos e ocorrência no ES); lista Funga Capixaba (2023); Outline of Fungi (filos e classes) e exclusão de não-Fungi; aba Taxa com seleção e downloads; busca com vários nomes; selecionar/desmarcar tudo nos filtros; caixas “Bases de dados” e “Filtros”; botões “?” com a explicação de cada número; relatório em PDF completo, com bases e referências; selo de copyright.']},{v:'1.0.0',d:'2026',i:['Versão inicial do painel.']}];
 /* ================= CONFIGURAÇÃO DA FERRAMENTA (edite aqui) ================= */
-const APP={nome:'Funga Capixaba',sub:'Sistema de integração de registros e monitoramento da Funga Capixaba',versao:'1.0.0',ano:2026,
+const APP={nome:'Funga Capixaba',sub:'Sistema de integração de registros e monitoramento da Funga Capixaba',versao:VERSOES[0].v,ano:2026,
   autor:{nome:'Carlos Augusto Vidigal Fraga Jr.',titulo:'Dr.',abnt:'FRAGA JR., Carlos Augusto Vidigal',apa:'Fraga Jr., C. A. V.',bib:'Fraga Jr., Carlos Augusto Vidigal'},
   url:'',      /* ao hospedar a ferramenta, coloque o endereço aqui; a citação passa a usá-lo */
   doi:'',      /* se registrar a ferramenta (ex.: Zenodo), coloque o DOI aqui, sem https://doi.org/ */
@@ -1793,7 +1841,8 @@ function renderAbout(){
     <h2>Trabalhos que contaram com o apoio da equipe</h2>${ABOUT.apoio.map(b=>`<div class="pub">${esc(b.ref)}${b.link?` <a href="${esc(b.link)}" target="_blank" rel="noopener">abrir</a>`:''}</div>`).join('')}
     <h2>Fomento</h2>${ABOUT.fomento.map(b=>`<div class="pub">${esc(b.ref)}${b.link?` <a href="${esc(b.link)}" target="_blank" rel="noopener">abrir resultado</a>`:''}</div>`).join('')}
     <h2>Palestras e apresentações</h2>${ABOUT.eventos.length?ABOUT.eventos.map(b=>`<div class="pub"><b>${esc(b.ano)}</b> · ${esc(b.ref)}</div>`).join(''):'<p>Não encontrei registros públicos de palestras e apresentações. Acrescente-os em <b>ABOUT.eventos</b> no começo do script.</p>'}
-    <h2>Autoria desta ferramenta</h2><p>${esc(APP.nome)} · versão ${esc(APP.versao)} · desenvolvida por <b>${esc(APP.autor.titulo)} ${esc(APP.autor.nome)}</b>. Veja a aba “Como citar”.</p>`;
+    <h2>Autoria desta ferramenta</h2><p>${esc(APP.nome)} · versão ${esc(APP.versao)} · desenvolvida por <b>${esc(APP.autor.titulo)} ${esc(APP.autor.nome)}</b>. Veja a aba “Como citar”.</p>
+    <details class="ver"><summary>Histórico de versões</summary>${VERSOES.map(v=>`<h3>Versão ${esc(v.v)} · ${esc(v.d)}</h3><ul>${v.i.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</details>`;
 }
 function dataRefs(){
   const h=hojeBR();
@@ -1837,6 +1886,17 @@ function qFlags(o){
   if(o.acc!=null&&o.acc>10000)f.push('precisao_pior_que_10km');if(o.obs)f.push('coordenada_obscurecida');if(o.lat!==null&&!o.mun&&MUN.ready)f.push('sem_municipio');
   if(!((o.src==='inat'||o.inatDs)?o.user:(o.cks||[]).length))f.push('sem_coletor_ou_observador');return f;
 }
+function ffbQualityHtml(){
+  const T='<h3 class="qh">Conferência com a Flora e Funga do Brasil '+hbtn('q.ffb')+'</h3>';
+  if(!useFfb)return T+'<p class="sub">Fonte desativada na barra “Bases de dados”.</p>';
+  if(!FFB_FILE&&!Object.keys(FFB).length)return T+'<p class="sub">A lista ainda não foi carregada (rode a rotina semanal no GitHub: Actions → Run workflow).</p>';
+  const cell=(v,g=80,m=50)=>v==null?'<td class="num">–</td>':`<td class="num ${v>=g?'q-good':v>=m?'q-mid':'q-bad'}">${v}%</td>`,inv=(v,g=5,m=15)=>v==null?'<td class="num">–</td>':`<td class="num ${v<=g?'q-good':v<=m?'q-mid':'q-bad'}">${v}%</td>`;
+  const st=list=>{const o={A:0,S:0,N:0,es1:0,es0:0};list.forEach(s=>{const e=ffbForNames(s.syn);if(!e)return;o[e.s]++;if(e.s!=='N'){if(e.es===1)o.es1++;else if(e.es===0)o.es0++}});o.t=o.A+o.S+o.N;return o};
+  const sp=SP.filter(s=>isSpR(s.rank)),pc=(a,t)=>t?Math.round(a/t*100):null;
+  const rows=Object.keys(SRC).map(k=>[SRC[k].n,st(sp.filter(s=>s.srcs.has(k)))]).concat([['Todas as fontes',st(sp)]]);
+  const tb=rows.map(([nm,o])=>`<tr><td><b>${esc(nm)}</b></td><td class="num">${fmt(o.t)}</td>${cell(pc(o.A,o.t))}${inv(pc(o.S,o.t),10,25)}${inv(pc(o.N,o.t))}${cell(pc(o.es1,o.A+o.S))}${inv(pc(o.es0,o.A+o.S))}</tr>`).join('');
+  return `${T}<div class="tbl"><table class="qt"><thead><tr><th>Fonte</th><th class="num">Espécies conferidas</th><th class="num">Nome aceito</th><th class="num">Sinônimo</th><th class="num">Não consta</th><th class="num">ES consta</th><th class="num">ES ausente (possível novo registro)</th></tr></thead><tbody>${tb}</tbody></table></div>`;
+}
 function renderQuality(){
   const cell=(v,g=80,m=50)=>v==null?'<td class="num">–</td>':`<td class="num ${v>=g?'q-good':v>=m?'q-mid':'q-bad'}">${v}%</td>`;
   const rows=Object.keys(SRC).map(k=>[SRC[k].n,k,qMetrics(view.filter(o=>o.src===k))]).concat([['Todas as fontes','',qMetrics(view)]]);
@@ -1852,6 +1912,10 @@ function renderQuality(){
   const du=Object.values(dupBy).reduce((a,b)=>a+b,0);
   if(du)al.push(`${fmt(du)} registros repetidos entre fontes foram removidos (opção “Remover duplicados”).`);
   if(dropped)al.push(`${fmt(dropped)} registros com coordenadas fora do ES e de Trindade e Martim Vaz foram ignorados (opção “Limitar ao ES e Trindade”).`);
+  {const nmN=Object.values(dropNM).reduce((a,b)=>a+b,0);if(nmN)al.push(`${fmt(nmN)} registros com nomes que não são nomes científicos válidos foram excluídos: ${Object.entries(dropNM).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`${g} (${fmt(n)})`).join('; ')} (opção “Nomes”).`)}
+  {const am=view.filter(o=>/MATERIAL_SAMPLE/.test(o.ds||''));
+   if($('#uamb').checked){if(dropAMB)al.push(`${fmt(dropAMB)} registros de amostras ambientais (MATERIAL_SAMPLE, em geral DNA de solo) foram excluídos (opção “Excluir amostras ambientais”).`)}
+   else if(am.length>=100)al.push(`${fmt(am.length)} registros (${Math.round(am.length/Math.max(1,view.length)*100)}%) são amostras ambientais (MATERIAL_SAMPLE, em geral DNA de solo) de apenas ${fmt(new Set(am.map(o=>o.lat+','+o.lng)).size)} locais; podem inflar certos anos e meses (opção “Excluir amostras ambientais”).`)}
   if(HR){const nfN=Object.values(dropNF).reduce((a,b)=>a+b,0);
     if(nfN)al.push(`${fmt(nfN)} registros de organismos que o Outline of Fungi não trata como Fungi foram excluídos: ${Object.entries(dropNF).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`${g} (${fmt(n)})`).join(', ')} (opção “Excluir não-Fungi”).`);
     const nfK=view.filter(o=>{const c=outOf(o.k);return c&&c.fungi===false}).length;if(nfK)al.push(`${fmt(nfK)} registros de organismos não-Fungi estão sendo mantidos (opção “Excluir não-Fungi” desligada).`);
@@ -1860,6 +1924,7 @@ function renderQuality(){
   if(!al.length)al.push('Nenhum alerta com os filtros atuais.');
   $('#qBody').innerHTML=`<div class="tip">Percentuais calculados sobre os <b>registros filtrados</b>. Verde = bom, amarelo = atenção, rosa = crítico. “Precisão ≤ 1 km” considera só quem informa a precisão da coordenada. ${hbtn('q.cores')}</div>
    <div class="tbl"><table class="qt"><thead><tr><th>Fonte</th><th class="num">Registros</th><th class="num">Com coordenadas${hbtn('q.coord')}</th><th class="num">Informa precisão${hbtn('q.accinfo')}</th><th class="num">Precisão ≤ 1 km${hbtn('q.acc1k')}</th><th class="num">ID até espécie${hbtn('q.spec')}</th><th class="num">Com data${hbtn('q.date')}</th><th class="num">Observador/coletor${hbtn('q.pers')}</th><th class="num">Com município${hbtn('q.mun')}</th><th class="num">Com altitude${hbtn('q.alt')}</th><th class="num">Duplicados removidos${hbtn('q.dup')}</th><th class="num">Fora do limite${hbtn('q.fora')}</th></tr></thead><tbody>${tb}</tbody></table></div>
+   ${ffbQualityHtml()}
    <div class="grid" style="margin-top:14px">${card('Alertas','O que merece correção na origem',`<div class="lst" style="max-height:none">${al.map(a=>`<div><span style="white-space:normal">${esc(a)}</span></div>`).join('')}</div>`)}
    ${card('Registros com problema','Baixe a lista com os motivos para corrigir nas bases',`<p style="font-size:13px">${fmt(view.filter(o=>qFlags(o).length).length)} de ${fmt(view.length)} registros têm ao menos um problema.</p><button type="button" id="dlIssues">Baixar CSV de problemas</button>`)}</div>`;
   $('#dlIssues').onclick=()=>{
@@ -2031,8 +2096,8 @@ const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const chaoCalc=()=>{const sp=SP.filter(s=>isSpR(s.rank)),S=sp.length,f1=sp.filter(s=>s.n===1).length,f2=sp.filter(s=>s.n===2).length,extra=f2>0?f1*f1/(2*f2):f1*(f1-1)/2,ch=S+extra;return{S,f1,f2,extra,ch,cov:ch?Math.round(S/ch*100):0}};
 const HELP={
  'k.reg':H('Registros',{w:'Quantas ocorrências (linhas) existem na base depois dos filtros.',c:['Soma dos registros de todas as fontes marcadas (iNaturalist, JABOT, GBIF, SiBBr, speciesLink).','Registros do GBIF, SiBBr e speciesLink são descartados quando repetem outro já contado: mesmo número de observação do iNaturalist, ou mesma espécie, mesma coordenada (4 casas decimais) e mesma data.','Coordenadas fora do ES e de Trindade e Martim Vaz são ignoradas (opção “Limitar ao ES e Trindade”).'],q:FILT,e:()=>`${fmt(view.length)} registros nos filtros atuais. A base montada tem ${fmt(all.length)}; ${fmt(dupT())} repetidos entre fontes foram removidos e ${fmt(dropped)} ficaram fora do ES.`}),
- 'k.esp':H('Espécies identificadas',{w:'Quantos nomes distintos foram identificados até espécie ou abaixo.',c:'Cada nome conta uma vez, não importa quantos registros tenha. Entram espécie, subespécie, variedade, forma e híbrido. Com a opção de nomes aceitos ligada, sinônimos do GBIF são agrupados no nome aceito.',q:FILT,a:'Registros identificados só até gênero ou família não entram aqui; eles aparecem em “táxons distintos”.',e:()=>`${fmt(NSP())} espécies identificadas entre ${fmt(SP.length)} táxons distintos.`}),
- 'k.tax':H('Táxons distintos',{w:'Todos os nomes diferentes presentes nos registros, em qualquer nível taxonômico.',c:'Um gênero sem espécie identificada conta como um táxon, assim como uma família. Por isso o número é maior que o de espécies identificadas.',q:FILT,e:()=>`${fmt(SP.length)} táxons, dos quais ${fmt(NSP())} em nível de espécie ou abaixo e ${fmt(SP.length-NSP())} só até gênero, família ou acima.`}),
+ 'k.esp':H('Espécies identificadas',{w:'Quantos nomes distintos foram identificados até espécie ou abaixo.',c:'Cada nome conta uma vez, não importa quantos registros tenha. Entram espécie, subespécie, variedade, forma e híbrido. Com a opção de nomes aceitos ligada, sinônimos do GBIF são agrupados no nome aceito.',q:FILT,a:'Registros identificados só até gênero ou família não entram aqui; eles aparecem em “<i>taxa</i> distintos”.',e:()=>`${fmt(NSP())} espécies identificadas entre ${fmt(SP.length)} <i>taxa</i> distintos.`}),
+ 'k.tax':H('<i>Taxa</i> distintos',{w:'Todos os nomes diferentes presentes nos registros, em qualquer nível taxonômico.',c:'Um gênero sem espécie identificada conta como um táxon, assim como uma família. Por isso o número é maior que o de espécies identificadas.',q:FILT,e:()=>`${fmt(SP.length)} <i>taxa</i>, dos quais ${fmt(NSP())} em nível de espécie ou abaixo e ${fmt(SP.length-NSP())} só até gênero, família ou acima.`}),
  'k.obs':H('Observadores (iNaturalist)',{w:'Pessoas diferentes que fizeram observações no iNaturalist.',c:'Conta os usuários (login) distintos nos registros do iNaturalist, inclusive as observações do iNaturalist que chegam pelo GBIF.',q:FILT,e:()=>`${fmt(observers(view).length)} observadores nos filtros atuais.`}),
  'k.col':H('Coletores (herbários)',{w:'Pessoas que aparecem como coletor principal nas coleções de herbário.',c:'Usa o primeiro nome de cada coleta (JABOT, GBIF, SiBBr e speciesLink) com estado registrado igual a Espírito Santo. Grafias diferentes da mesma pessoa são unificadas. Quem acompanhou a coleta aparece em “Coletores adicionais”.',q:FILT,e:()=>`${fmt(collectors(view).length)} coletores principais nos filtros atuais.`}),
  'k.geo':H('Georreferenciados',{w:'Registros que têm latitude e longitude.',c:'Conta os registros com coordenadas. Só eles aparecem no mapa e na camada de calor.',q:FILT,e:()=>{const g=view.filter(o=>o.lat!==null).length;return `${fmt(g)} de ${fmt(view.length)} registros (${pc(g,view.length)}).`}}),
@@ -2043,7 +2108,7 @@ const HELP={
  'c.nivel':H('Nível taxonômico dos registros',{w:'Até que nível cada registro foi identificado.',c:'Cada registro entra no nível mais baixo em que tem nome: reino, filo, classe, ordem, família, gênero, espécie ou infraespécie. Sem nome, entra em “Sem identificação”.'}),
  'c.filos':H('Filos de Fungi (Outline of Fungi)',{w:'A composição da base por filo de Fungi: uma estimativa da representatividade dos grandes grupos.',c:['Cada nome da base recebe uma linhagem (reino, filo, classe, ordem) do GBIF Backbone, consultada pela rotina semanal.','O filo é definido pelo Outline of Fungi (Wijayawardene et al., 2022): primeiro pela ordem, depois pela classe e, por fim, pelo filo informado. Isso atualiza nomes antigos (por exemplo, Cryptomycota e Microsporidia entram em Rozellomycota).','As barras mostram espécies distintas (em nível de espécie ou abaixo) ou registros, com a porcentagem do total de Fungi. Use os botões para alternar e clique numa barra para filtrar o painel pelo filo.'],q:FILT+' Organismos que o Outline não trata como Fungi (Myxomycetes, Oomycota etc.) ficam de fora quando a opção “Excluir não-Fungi” está ligada.',a:'É a composição da base, não da diversidade real: a base reflete onde e o que as pessoas coletam e registram. Nomes sem linhagem no GBIF ficam em “Sem classificação”.',e:()=>OSTAT?`${OSTAT.nPh} de ${OCNT.ph} filos, ${OSTAT.nCl} de ${OCNT.cl} classes e ${OSTAT.nOd} de ${OCNT.od} ordens do Outline têm registro. ${(()=>{const t=Object.entries(OSTAT.P).sort((a,b)=>b[1][OSTAT.m]-a[1][OSTAT.m])[0];return t?`O filo mais representado é ${t[0]} (${Math.round(t[1][OSTAT.m]/OSTAT.tot*100)}%).`:''})()}`:''}),
  'c.classes':H('Classes do filo selecionado',{w:'As classes do filo escolhido que têm registros e as classes do Outline que ainda não aparecem.',c:'Mesmo cálculo do gráfico de filos, agora por classe, com o número de ordens registradas em cada uma. A lista “sem registro” compara com as classes que o Outline atribui ao filo.',a:'As classes são as da edição 2021 do Outline. Nomes de classes mais novos aparecem como “(sem classe)”.'}),
- 'c.taxons':H('Táxons mais registrados',{w:'Os nomes com mais registros.',c:'Conta registros por táxon (com nomes aceitos agrupados, se a opção estiver ligada) e ordena do maior para o menor.',a:'Gêneros e famílias também entram, quando o registro não foi identificado até espécie.'}),
+ 'c.taxons':H('<i>Taxa</i> mais registrados',{w:'Os nomes com mais registros.',c:'Conta registros por táxon (com nomes aceitos agrupados, se a opção estiver ligada) e ordena do maior para o menor.',a:'Gêneros e famílias também entram, quando o registro não foi identificado até espécie.'}),
  'c.obs':H('Observadores (iNaturalist)',{w:'Quem mais registrou no iNaturalist.',c:'Conta registros por usuário do iNaturalist, inclusive os que chegam pelo GBIF.'}),
  'c.col':H('Coletores principais',{w:'Quem mais coletou para os herbários no ES.',c:'Conta cada coleta uma vez para o primeiro nome da lista de coletores. Entram JABOT, GBIF, SiBBr e speciesLink com estado registrado igual a Espírito Santo, com grafias unificadas.'}),
  'c.add':H('Coletores adicionais',{w:'Pessoas que acompanharam coletas sem serem o coletor principal.',c:'Conta cada coleta uma vez para cada nome da lista que não seja o primeiro.'}),
@@ -2086,7 +2151,8 @@ const HELP={
  'q.alt':H('Com altitude',{w:'Proporção dos registros que informam altitude.',c:'registros com altitude ÷ registros.',a:'O iNaturalist não fornece altitude; por isso ele aparece com valor baixo.'}),
  'q.dup':H('Duplicados removidos',{w:'Quantos registros repetidos entre fontes foram descartados.',c:'Um registro de GBIF, SiBBr ou speciesLink é descartado se repetir uma observação do iNaturalist (mesmo número) ou outro registro com mesma espécie, mesma coordenada (4 casas) e mesma data.',a:'Só vale com a opção “Remover duplicados” ligada.'}),
  'q.fora':H('Fora do limite',{w:'Registros ignorados por terem coordenadas fora do ES e de Trindade e Martim Vaz.',c:'A coordenada é comparada com os limites dos municípios capixabas (com uma pequena margem) e com as ilhas de Trindade e Martim Vaz. Se a malha do IBGE ainda não carregou, usa-se uma caixa geográfica em torno do estado. Fora disso, o registro é ignorado.',a:'Só vale com a opção “Limitar ao ES e Trindade” ligada. Geralmente indica coordenada errada na origem.'}),
- 'q.alertas':H('Alertas',{w:'Pontos que merecem correção nas bases de origem.',c:['Menos de 70% com coordenadas, ou menos de 70% identificados até espécie.','Menos de 90% com data.','Registros com coordenada obscurecida, precisão pior que 10 km, ou sem município.','Duplicados removidos e registros fora do limite.','Espécies que não constam na Funga do Brasil.','Organismos que o Outline of Fungi não trata como Fungi (excluídos ou mantidos) e registros ainda sem classificação taxonômica.']}),
+ 'q.alertas':H('Alertas',{w:'Pontos que merecem correção nas bases de origem.',c:['Menos de 70% com coordenadas, ou menos de 70% identificados até espécie.','Menos de 90% com data.','Registros com coordenada obscurecida, precisão pior que 10 km, ou sem município.','Duplicados removidos e registros fora do limite.','Espécies que não constam na Funga do Brasil.','Organismos que o Outline of Fungi não trata como Fungi (excluídos ou mantidos) e registros ainda sem classificação taxonômica.','Nomes que não são nomes científicos válidos (cultivares, cepas, códigos e determinações abertas) excluídos pela opção “Nomes”.','Amostras ambientais (DNA de solo) excluídas ou concentradas em poucos locais.']}),
+ 'q.ffb':H('Conferência com a Flora e Funga do Brasil',{w:'Como os nomes de espécie de cada fonte se comportam na lista oficial.',c:['Cada espécie é procurada na lista (gênero e epíteto) e classificada como nome aceito, sinônimo ou não consta. “Todas as fontes” soma as espécies distintas.','As porcentagens de aceito, sinônimo e não consta usam as espécies conferidas; as de ES usam as espécies que têm nome na lista.','ES consta: o Espírito Santo está na distribuição da espécie. ES ausente: não está, o que indica um possível novo registro para o estado.'],a:'Verde é bom (muitos nomes aceitos, poucos ausentes), amarelo pede atenção e rosa é crítico. Uma espécie registrada por mais de uma fonte entra em cada uma delas.'}),
  'q.problemas':H('Registros com problema',{w:'Quantos registros têm ao menos um defeito de dados, com a lista para baixar.',c:'Um registro entra se tiver qualquer destes motivos: sem coordenada, sem data, sem identificação até espécie, precisão pior que 10 km, coordenada obscurecida, sem município, ou sem coletor/observador.'})
 };
 let hmFocus=null;
@@ -2095,7 +2161,7 @@ function openHelp(k){
   let m=$('#helpModal');
   if(!m){m=document.createElement('div');m.id='helpModal';m.className='hmodal';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','hmT');
     m.innerHTML='<div class="hp"><button type="button" class="x" aria-label="Fechar">×</button><h3 id="hmT"></h3><div id="hmB"></div></div>';document.body.appendChild(m)}
-  const o=f();$('#hmT').textContent=o.t;$('#hmB').innerHTML=o.h;m.hidden=false;hmFocus=document.activeElement;m.querySelector('.x').focus();
+  const o=f();$('#hmT').innerHTML=o.t;$('#hmB').innerHTML=o.h;m.hidden=false;hmFocus=document.activeElement;m.querySelector('.x').focus();
 }
 function closeHelp(){const m=$('#helpModal');if(m&&!m.hidden){m.hidden=true;if(hmFocus&&hmFocus.focus)hmFocus.focus()}}
 document.addEventListener('click',e=>{
@@ -2125,6 +2191,7 @@ initChart();
 loadHash();fillSelects();
 (async()=>{
   const [base,hasCache]=await Promise.all([loadBase(),cacheLoad(),loadFfbFile(),loadFcap(),loadOutline(),loadTaxonomia()]);
+  if($('#verfoot'))$('#verfoot').textContent='versão '+APP.versao;
   if($('#coutl'))$('#coutl').textContent=OUTL?`${OUTL.counts.phyla} filos`:'–';
   if($('#cfcap'))$('#cfcap').textContent=FCAP?fmt(FCAP.size):'–';
   const now=Date.now(),baseTs=base?(Date.parse(base.lastUpdated)||0):0;

@@ -1,24 +1,24 @@
 {
-  "lastChecked": "2026-12-01T12:58:07.286Z",
-  "version": 8,
-  "total": 26725,
-  "added": 742,
-  "changed": 2,
-  "removed": 0,
+  "lastChecked": "2026-12-02T23:30:22.614Z",
+  "version": 9,
+  "total": 26754,
+  "added": 30,
+  "changed": 3812,
+  "removed": 1,
   "changes": {
     "inat": {
-      "added": 39,
-      "changed": 2,
-      "removed": 0
+      "added": 29,
+      "changed": 12,
+      "removed": 1
     },
     "gbif": {
-      "added": 0,
+      "added": 1,
       "changed": 0,
       "removed": 0
     },
     "splink": {
-      "added": 703,
-      "changed": 0,
+      "added": 0,
+      "changed": 3800,
       "removed": 0
     }
   },
@@ -40,13 +40,13 @@
     "accepted": 8465,
     "synonyms": 725,
     "changed": false,
-    "lastModified": "Sun, 01 Nov 2026 15:02:40 GMT"
+    "lastModified": "Tue, 01 Dec 2026 15:02:54 GMT"
   },
   "taxonomia": {
     "ok": true,
     "total": 2333,
-    "novos": 14,
+    "novos": 0,
     "semCorrespondencia": 6,
-    "changed": true
+    "changed": false
   }
 }

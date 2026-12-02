@@ -141,6 +141,16 @@ function normInst(v) {
   if (ic === 'SRVD' || ic === 'VALE') ic = 'CVRD';
   return ic;
 }
+/* Página do próprio registro no speciesLink: https://specieslink.net/guid/<id da coleção>/<número de catálogo>
+   (ex.: /guid/204/106996). A API fornece collectionID e catalogNumber; se vier o endereço pronto, usa-se ele. */
+function linkSplink(p) {
+  const pronto = Object.values(p).find(v => typeof v === 'string' && /^https?:\/\/(www\.)?specieslink\.net\/guid\/[^/]+\/[^/]+/i.test(v));
+  if (pronto) return pronto.replace(/^http:/i, 'https:');
+  const col = String(p.collectionID ?? p.collectionid ?? '').match(/(\d+)\/?$/);
+  const cat = String(p.catalogNumber ?? p.catalognumber ?? '').trim();
+  if (col && cat) return `https://specieslink.net/guid/${col[1]}/${encodeURIComponent(cat)}`;
+  return 'https://specieslink.net/search/';   // sem coleção ou número de catálogo: abre apenas a busca
+}
 /* speciesLink API v1.0: GeoJSON; os campos ficam em feature.properties, em camelCase (DwC) */
 function slimSplink(f) {
   const p = f.properties || {}, c = f.geometry?.coordinates;
@@ -166,7 +176,7 @@ function slimSplink(f) {
     alt: num(p.minimumElevationInMeters), jflag: false, k: keyOf(sci, rank), sci, com: '', rank, tph: '', ph: '',
     lat, lng, date, grade: '', user: p.recordedBy || inst || '',
     place: [p.locality, p.county, p.stateProvince].filter(Boolean).join(', '), acc: num(p.coordinatePrecision) ?? undefined, obs: false,
-    uri: 'https://specieslink.net/search/', ds: ['speciesLink', inst, p.collectionCode].filter(Boolean).join(' · '), inatId: 0
+    uri: linkSplink(p), ds: ['speciesLink', inst, p.collectionCode].filter(Boolean).join(' · '), inatId: 0
   };
 }
 

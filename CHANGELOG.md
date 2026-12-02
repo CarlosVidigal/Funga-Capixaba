@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.1.1 · 02/12/2026
+
+- Links do speciesLink: cada registro passa a abrir a própria página (specieslink.net/guid/<coleção>/<número de catálogo>), em vez da página principal. Os registros já baixados recebem o novo link na próxima execução da rotina semanal.
+
 ## 1.1.0 · 29/11/2026
 
 - Nomes científicos: nova opção “Nomes” (sem cultivares, cepas e códigos; ou só espécies válidas). Os códigos UNITE (SH…) e determinações abertas (sp., cf., aff.) deixam de contar como espécies.
@@ -15,4 +19,3 @@ A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAI
 ## 1.0.0 · 2026
 
 - Versão inicial do painel.
-

@@ -41,9 +41,19 @@ jobs:
           git add data/
           if git diff --staged --quiet; then
             echo "Nada a salvar."
-          else
-            V=$(node -p "require('./data/status.json').version")
-            git commit -m "chore(data): atualização semanal da base (v${V})"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            exit 0
           fi
+          V=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/status.json','utf8')).version)")
+          git commit -m "chore(data): atualização semanal da base (v${V})"
+          echo "Tamanho dos arquivos de dados:"; du -h data/* | sort -h | tail -5
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Dados enviados ao GitHub (v${V})."
+              exit 0
+            fi
+            echo "Tentativa $i falhou; aguardando antes de tentar de novo."
+            sleep $((i * 8))
+          done
+          echo "::error::Não foi possível enviar os dados ao GitHub. Veja acima a mensagem do git (permissão, tamanho de arquivo ou conflito)."
+          git status --short | head -20
+          exit 1

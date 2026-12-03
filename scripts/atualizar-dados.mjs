@@ -232,7 +232,7 @@ async function coletarSibbr() {
       ultimoErro = 'resposta sem registros';
     } catch (e) { ultimoErro = String(e.message || e); /* tenta a próxima estratégia */ }
   }
-  if (!sel) throw new Error(`SiBBr sem resultado para fungos do ES (último erro: ${ultimoErro})`);
+  if (!sel) throw new Error(/403/.test(ultimoErro) ? 'o servidor do SiBBr negou o acesso (HTTP 403) a esta execução; os registros anteriores foram mantidos' : `SiBBr sem resultado para fungos do ES (último erro: ${ultimoErro})`);
   const out = new Map();
   for (let i = 0; i < total; i += 500) {
     const j = await getJSON(`${SB}?q=kingdom:Fungi${par(sel)}&pageSize=500&start=${i}&startIndex=${i}&facet=false`);
@@ -252,19 +252,26 @@ async function coletarSplink() {
   const estados = encodeURIComponent('ES,Espírito Santo,Espirito Santo');
   const LIM = 1000;
   const url = off => `${SPLINK}?kingdom=Fungi&stateProvince=${estados}&offset=${off}&limit=${LIM}&apikey=${encodeURIComponent(chave)}`;
-  const out = new Map();
-  let total = null;
+  const out = new Map(), assinatura = new Map();
+  let total = null, recebidos = 0, identicos = 0, colisoes = 0;
   for (let off = 0; ; off += LIM) {
     const j = await getJSON(url(off));
     if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
     if (total === null) total = j.numberMatched ?? null;
     const feats = j.features || [];
-    for (const f of feats) { const r = slimSplink(f); out.set(r.id, r); }
+    for (const f of feats) {
+      recebidos++;
+      const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));
+      if (!assinatura.has(r.id)) { out.set(r.id, r); assinatura.set(r.id, h); continue; }
+      if (assinatura.get(r.id) === h) { identicos++; continue; }   // o mesmo registro veio duas vezes na resposta
+      r.id = `${r.id}~${h}`;                                       // registro diferente com o mesmo id: mantém os dois
+      if (!out.has(r.id)) { out.set(r.id, r); colisoes++; } else identicos++;
+    }
     if (feats.length < LIM || (total !== null && off + LIM >= total) || off > 200000) break;
     await sleep(500);
   }
-  console.log(`splink: ${total ?? '?'} registros informados pela API, ${out.size} únicos coletados.`);
-  if (total && out.size < total * 0.9) console.log(`::warning::splink: coletados ${out.size} de ${total} (ids repetidos ou páginas incompletas).`);
+  console.log(`splink: ${total ?? '?'} informados pela API, ${recebidos} recebidos, ${identicos} repetidos idênticos, ${colisoes} distintos com o mesmo id, ${out.size} únicos.`);
+  if (total && out.size < total * 0.9) console.log(`::warning::splink: ${out.size} registros únicos de ${total} informados (${recebidos} recebidos, ${identicos} repetidos idênticos). Se "recebidos" ficar abaixo do total, a API repetiu ou pulou páginas.`);
   return [...out.values()];
 }
 

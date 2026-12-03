@@ -2,6 +2,12 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.1.2 · 03/12/2026
+
+- speciesLink: registros diferentes que compartilhavam o mesmo identificador deixam de ser descartados (a rotina contava 3.825 de 4.292); o resumo da execução passa a informar quantos registros foram recebidos, repetidos e mantidos.
+- SiBBr: quando o servidor nega o acesso à rotina do GitHub (erro 403), o resumo explica o motivo e os registros anteriores são mantidos.
+- Rotina semanal: o passo de salvar os dados tenta o envio até 3 vezes e, se falhar, mostra a causa (permissão, tamanho ou conflito).
+
 ## 1.1.1 · 02/12/2026
 
 - Links do speciesLink: cada registro passa a abrir a própria página (specieslink.net/guid/<coleção>/<número de catálogo>), em vez da página principal. Os registros já baixados recebem o novo link na próxima execução da rotina semanal.

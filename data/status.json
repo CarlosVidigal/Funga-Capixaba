@@ -1,29 +1,29 @@
 {
-  "lastChecked": "2026-12-02T23:30:22.614Z",
-  "version": 9,
-  "total": 26754,
-  "added": 30,
-  "changed": 3812,
-  "removed": 1,
+  "lastChecked": "2026-12-03T23:15:09.954Z",
+  "version": 10,
+  "total": 27248,
+  "added": 494,
+  "changed": 116,
+  "removed": 0,
   "changes": {
     "inat": {
-      "added": 29,
+      "added": 27,
       "changed": 12,
-      "removed": 1
+      "removed": 0
     },
     "gbif": {
-      "added": 1,
+      "added": 0,
       "changed": 0,
       "removed": 0
     },
     "splink": {
-      "added": 0,
-      "changed": 3800,
+      "added": 467,
+      "changed": 104,
       "removed": 0
     }
   },
   "failureReasons": {
-    "sibbr": "SiBBr sem resultado para fungos do ES (último erro: HTTP 403)"
+    "sibbr": "o servidor do SiBBr negou o acesso (HTTP 403) a esta execução; os registros anteriores foram mantidos"
   },
   "sourcesOk": [
     "inat",

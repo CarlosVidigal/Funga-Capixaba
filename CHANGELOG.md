@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.1.3 · 05/12/2026
+
+- Links do speciesLink: cada ponto passa a abrir a página do registro no portal do speciesLink (specieslink.net/search/records/…), e não mais a tela de dados em JSON. Os registros já baixados são corrigidos ao abrir o painel.
+
 ## 1.1.2 · 03/12/2026
 
 - speciesLink: registros diferentes que compartilhavam o mesmo identificador deixam de ser descartados (a rotina contava 3.825 de 4.292); o resumo da execução passa a informar quantos registros foram recebidos, repetidos e mantidos.

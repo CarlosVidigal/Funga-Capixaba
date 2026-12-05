@@ -141,14 +141,20 @@ function normInst(v) {
   if (ic === 'SRVD' || ic === 'VALE') ic = 'CVRD';
   return ic;
 }
-/* Página do próprio registro no speciesLink: https://specieslink.net/guid/<id da coleção>/<número de catálogo>
-   (ex.: /guid/204/106996). A API fornece collectionID e catalogNumber; se vier o endereço pronto, usa-se ele. */
+/* Página do próprio registro no portal do speciesLink (mostra o registro na interface de busca):
+   https://specieslink.net/search/records/collectioncode/<id da coleção>/catalognumber/<número de catálogo>
+   (o endereço permanente /guid/<coleção>/<catálogo> devolve só os dados em JSON, por isso não é usado como link).
+   A API fornece collectionID e catalogNumber; se vier um /guid/ pronto, ele é convertido para esse formato. */
 function linkSplink(p) {
-  const pronto = Object.values(p).find(v => typeof v === 'string' && /^https?:\/\/(www\.)?specieslink\.net\/guid\/[^/]+\/[^/]+/i.test(v));
-  if (pronto) return pronto.replace(/^http:/i, 'https:');
-  const col = String(p.collectionID ?? p.collectionid ?? '').match(/(\d+)\/?$/);
-  const cat = String(p.catalogNumber ?? p.catalognumber ?? '').trim();
-  if (col && cat) return `https://specieslink.net/guid/${col[1]}/${encodeURIComponent(cat)}`;
+  let col = null, cat = '';
+  const g = Object.values(p).map(v => (typeof v === 'string' ? v.match(/specieslink\.net\/guid\/(\d+)\/([^/?#]+)/i) : null)).find(Boolean);
+  if (g) { col = g[1]; try { cat = decodeURIComponent(g[2]); } catch { cat = g[2]; } }
+  else {
+    const c = String(p.collectionID ?? p.collectionid ?? p.coll_id ?? '').match(/(\d+)\/?$/);
+    col = c ? c[1] : null;
+    cat = String(p.catalogNumber ?? p.catalognumber ?? '').trim();
+  }
+  if (col && cat) return `https://specieslink.net/search/records/collectioncode/${col}/catalognumber/${encodeURIComponent(cat)}`;
   return 'https://specieslink.net/search/';   // sem coleção ou número de catálogo: abre apenas a busca
 }
 /* speciesLink API v1.0: GeoJSON; os campos ficam em feature.properties, em camelCase (DwC) */

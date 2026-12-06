@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-12-05T02:01:47.079Z",
-  "version": 11,
-  "total": 27272,
-  "added": 25,
-  "changed": 4270,
-  "removed": 1,
+  "lastChecked": "2026-12-06T11:35:04.403Z",
+  "version": 12,
+  "total": 25846,
+  "added": 11,
+  "changed": 4,
+  "removed": 1437,
   "changes": {
     "inat": {
-      "added": 15,
-      "changed": 2,
+      "added": 11,
+      "changed": 4,
       "removed": 0
     },
     "gbif": {
-      "added": 10,
-      "changed": 2,
-      "removed": 1
+      "added": 0,
+      "changed": 0,
+      "removed": 0
     },
     "splink": {
       "added": 0,
-      "changed": 4266,
-      "removed": 0
+      "changed": 0,
+      "removed": 1437
     }
   },
   "failureReasons": {
@@ -44,9 +44,9 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2334,
-    "novos": 2,
-    "semCorrespondencia": 6,
+    "total": 2291,
+    "novos": 1,
+    "semCorrespondencia": 4,
     "changed": true
   }
 }

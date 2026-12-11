@@ -256,38 +256,44 @@ async function coletarSplink() {
   const chave = process.env.SPLINK_API_KEY;
   if (!chave) return null;
   const estados = encodeURIComponent('ES,Espírito Santo,Espirito Santo');
-  const LIM = 1000;
+  const LIM = 5000;   // o total (~4,3 mil) cabe numa só página: sem paginação por offset, que nesta API repete e pula registros
   const url = off => `${SPLINK}?kingdom=Fungi&stateProvince=${estados}&offset=${off}&limit=${LIM}&apikey=${encodeURIComponent(chave)}`;
   const out = new Map(), assinatura = new Map();
   let total = null, recebidos = 0, identicos = 0, colisoes = 0;
-  for (let off = 0; ; off += LIM) {
-    /* uma página curta (menos que o esperado) quase sempre é resposta parcial da API: tenta de novo antes de seguir */
-    let feats = [];
-    for (let t = 0; t < 4; t++) {
-      const j = await getJSON(url(off));
-      if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
-      if (total === null) total = j.numberMatched ?? null;
-      feats = j.features || [];
-      const esperado = total !== null ? Math.max(0, Math.min(LIM, total - off)) : LIM;
-      if (feats.length >= esperado) break;
-      console.log(`::warning::splink: a página em offset ${off} veio com ${feats.length} de ${esperado} registros; nova tentativa (${t + 1}/4).`);
-      await sleep(3000 * (t + 1));
+  /* A API não garante ordem estável entre páginas: com offset, o mesmo registro vem em duas páginas e outros não vêm
+     (4.292 recebidos, 1.292 repetidos idênticos, 3.000 únicos). Por isso repete a coleta e junta o que for novo,
+     até uma passagem não acrescentar nada (máximo de 6). */
+  let passe = 0, antes = 0;
+  do {
+    passe++; antes = out.size;
+    for (let off = 0; ; off += LIM) {
+      /* uma página curta (menos que o esperado) quase sempre é resposta parcial da API: tenta de novo antes de seguir */
+      let feats = [];
+      for (let t = 0; t < 4; t++) {
+        const j = await getJSON(url(off));
+        if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
+        if (total === null) total = j.numberMatched ?? null;
+        feats = j.features || [];
+        const esperado = total !== null ? Math.max(0, Math.min(LIM, total - off)) : LIM;
+        if (feats.length >= esperado) break;
+        console.log(`::warning::splink: a página em offset ${off} veio com ${feats.length} de ${esperado} registros; nova tentativa (${t + 1}/4).`);
+        await sleep(3000 * (t + 1));
+      }
+      for (const f of feats) {
+        recebidos++;
+        const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));
+        if (!assinatura.has(r.id)) { out.set(r.id, r); assinatura.set(r.id, h); continue; }
+        if (assinatura.get(r.id) === h) { identicos++; continue; }   // o mesmo registro veio duas vezes na resposta
+        r.id = `${r.id}~${h}`;                                       // registro diferente com o mesmo id: mantém os dois
+        if (!out.has(r.id)) { out.set(r.id, r); colisoes++; } else identicos++;
+      }
+      /* só para quando a contagem informada pela API foi alcançada (ou a página veio vazia), não ao primeiro "curto" */
+      if (!feats.length || (total !== null ? off + LIM >= total : feats.length < LIM) || off > 200000) break;
+      await sleep(500);
     }
-    for (const f of feats) {
-      recebidos++;
-      const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));
-      if (!assinatura.has(r.id)) { out.set(r.id, r); assinatura.set(r.id, h); continue; }
-      if (assinatura.get(r.id) === h) { identicos++; continue; }   // o mesmo registro veio duas vezes na resposta
-      r.id = `${r.id}~${h}`;                                       // registro diferente com o mesmo id: mantém os dois
-      if (!out.has(r.id)) { out.set(r.id, r); colisoes++; } else identicos++;
-    }
-    /* só para quando a contagem informada pela API foi alcançada (ou a página veio vazia), não ao primeiro "curto" */
-    if (!feats.length || (total !== null ? off + LIM >= total : feats.length < LIM) || off > 200000) break;
-    await sleep(500);
-  }
+    console.log(`splink: passagem ${passe}: ${out.size} únicos (${out.size - antes} novos nesta passagem).`);
+  } while (out.size > antes && passe < 6);
   console.log(`splink: ${total ?? '?'} informados pela API, ${recebidos} recebidos, ${identicos} repetidos idênticos, ${colisoes} distintos com o mesmo id, ${out.size} únicos.`);
-  /* resposta parcial: falha a fonte (os dados anteriores são mantidos) em vez de apagar registros que a API simplesmente não devolveu */
-  if (total && recebidos < total * 0.98) throw new Error(`speciesLink: só ${recebidos} de ${total} registros informados foram recebidos (resposta parcial); registros anteriores mantidos`);
   if (total && out.size < total * 0.9) console.log(`::warning::splink: ${out.size} registros únicos de ${total} informados (${recebidos} recebidos, ${identicos} repetidos idênticos). Se "recebidos" ficar abaixo do total, a API repetiu ou pulou páginas.`);
   return [...out.values()];
 }
@@ -479,7 +485,7 @@ async function main() {
     const nome = nomes[i], velhos = antigos.filter(GRUPOS[nome]).length;
     if (res.status === 'rejected') { falhas.push(nome); motivos[nome] = String(res.reason?.message || res.reason); console.log(`::warning::${nome}: ${motivos[nome]}`); return; }
     if (res.value === null) { puladas.push(nome); console.log(`${nome}: ignorada (sem chave de API). Dados anteriores mantidos.`); return; }
-    if (velhos >= 20 && res.value.length < velhos * MIN_RATIO) {
+    if (velhos >= 20 && res.value.length < velhos * (nome === 'splink' ? 0.9 : MIN_RATIO)) {
       falhas.push(nome);
       motivos[nome] = `voltou com ${res.value.length} registros contra ${velhos} na base (resposta parcial)`;
       console.log(`::warning::${nome}: voltou com ${res.value.length} registros contra ${velhos} na base. Resposta tratada como parcial; dados anteriores mantidos.`);

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write      # abre/fecha o alerta quando uma fonte falha
 
 # Impede duas coletas simultâneas (e conflitos de push)
 concurrency:
@@ -19,10 +20,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -57,3 +58,29 @@ jobs:
           echo "::error::Não foi possível enviar os dados ao GitHub. Veja acima a mensagem do git (permissão, tamanho de arquivo ou conflito)."
           git status --short | head -20
           exit 1
+
+      # Alerta visível: o resumo da execução pode dizer "ok" mesmo com uma fonte falhando, e ninguém abre o log todo domingo.
+      # Abre (ou atualiza) uma issue com o rótulo "falha-coleta" quando alguma fonte falha e a fecha quando tudo volta ao normal.
+      - name: Alertar sobre falhas na coleta
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS_DO_JOB: ${{ job.status }}
+        run: |
+          gh label create falha-coleta --color d93f0b --description "Fonte de dados falhou na rotina semanal" 2>/dev/null || true
+          FALHAS=""
+          if [ -f data/status.json ]; then
+            FALHAS=$(node -e "const s=JSON.parse(require('fs').readFileSync('data/status.json','utf8'));const m=s.failureReasons||{};console.log((s.sourcesFailed||[]).map(f=>'- **'+f+'**: '+(m[f]||'sem detalhe')).join('\n'))")
+          fi
+          if [ "$STATUS_DO_JOB" = "failure" ]; then
+            FALHAS="${FALHAS}"$'\n'"- **a rotina inteira falhou** (veja o log da execução)"
+          fi
+          ABERTA=$(gh issue list --label falha-coleta --state open --json number --jq '.[0].number // empty')
+          URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -n "$(echo "$FALHAS" | tr -d '[:space:]')" ]; then
+            CORPO="Execução de $(date -u +%d/%m/%Y): $URL"$'\n\n'"$FALHAS"$'\n\n'"Os registros anteriores das fontes com falha foram mantidos."
+            if [ -n "$ABERTA" ]; then gh issue comment "$ABERTA" --body "$CORPO"
+            else gh issue create --title "Falha na coleta semanal de dados" --label falha-coleta --body "$CORPO"; fi
+          elif [ -n "$ABERTA" ]; then
+            gh issue close "$ABERTA" --comment "Coleta normalizada na execução $URL."
+          fi

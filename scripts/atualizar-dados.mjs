@@ -23,12 +23,16 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import readline from 'node:readline';
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const DATA_PATH = path.resolve('data/funga-capixaba-dados.json');
 const STATUS_PATH = path.resolve('data/status.json');
 const FFB_PATH = path.resolve('data/funga-ffb.json');
 const TAX_PATH = path.resolve('data/taxonomia.json');
+const TAX_CORR_PATH = path.resolve('data/taxonomia-correcoes.json');   // correções manuais (não são sobrescritas pela rotina)
+const TAX_AUD_PATH = path.resolve('data/auditoria-taxonomia.json');
+const OUTLINE_PATH = path.resolve('data/outline-fungi.json');
 
 const INAT_API = 'https://api.inaturalist.org/v1';
 const INAT_SLUG = 'funga-capixaba';
@@ -51,7 +55,7 @@ const MIN_RATIO = 0.5; // proteção contra respostas parciais
 const MAX_HISTORY = 104; // ~2 anos de histórico semanal
 
 /* ---------- utilidades (iguais às do index.html) ---------- */
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, process.env.FUNGA_SEM_PAUSA ? 0 : ms));
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 const LOW = ['subspecies', 'variety', 'form'];
@@ -111,7 +115,7 @@ function slimGbif(o) {
     user: o.recordedBy || ic || '', place: [o.locality, o.county, o.stateProvince].filter(Boolean).join(', '), acc: o.coordinateUncertaintyInMeters, obs: false,
     uri: 'https://www.gbif.org/occurrence/' + o.key,
     ds: (jb ? 'JABOT (herbário RB) · ' : '') + [ic, o.collectionCode, o.basisOfRecord].filter(Boolean).join(' · '),
-    inatId: m ? +m[1] : 0
+    inatId: m ? +m[1] : 0, cat: catKey(ic, o.catalogNumber)
   };
 }
 
@@ -128,7 +132,7 @@ function slimSibbr(o) {
     rank: rk(o), tph: '', ph: o.image || '',
     lat: o.decimalLatitude ?? null, lng: o.decimalLongitude ?? null, date: isoDate(o.eventDate), grade: '',
     user: o.recordedBy || ic || '', place: [o.locality, o.municipality || o.county, o.stateProvince || o.state].filter(Boolean).join(', '),
-    acc: o.coordinateUncertaintyInMeters, obs: false, uri: 'https://ala-hub.sibbr.gov.br/ala-hub/occurrences/' + o.uuid, ds: o.dataResourceName || ic || ''
+    acc: o.coordinateUncertaintyInMeters, obs: false, uri: 'https://ala-hub.sibbr.gov.br/ala-hub/occurrences/' + o.uuid, ds: o.dataResourceName || ic || '', cat: catKey(ic, o.catalogNumber)
   };
 }
 
@@ -141,6 +145,27 @@ function normInst(v) {
   if (ic === 'SRVD' || ic === 'VALE') ic = 'CVRD';
   return ic;
 }
+
+/* Chave de catálogo "INSTITUIÇÃO:NÚMERO" (ex.: VIES:9902240), igual em todas as fontes, para reconhecer o mesmo espécime
+   quando ele chega por mais de um caminho (JABOT, GBIF, speciesLink). Devolve '' quando não há como montar. */
+export function catKey(inst, cat) {
+  const c = String(cat || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!c) return '';
+  const m = c.match(/^([A-Z]*)(\d.*)$/);
+  let letras = m ? m[1] : '', resto = m ? m[2] : c;
+  let i = normInst(inst); letras = normInst(letras);
+  if (i && letras && !(i.startsWith(letras) || letras.startsWith(i))) { resto = letras + resto; letras = ''; }
+  const ins = i || letras;
+  const num = resto.replace(/^0+/, '');
+  return ins && num ? `${ins}:${num}` : '';
+}
+/* instituição a partir do prefixo do número de catálogo ("VIES 9902240" → VIES; "SAMES 16620" → CEUNES) */
+function instDoCatalogo(cat) {
+  const m = String(cat || '').trim().match(/^([A-Za-z]{2,10})[\s:_-]*\d/);
+  return m ? normInst(m[1]) : '';
+}
+/* diagnóstico por fonte, gravado em data/status.json */
+const DIAG = {};
 /* Página do próprio registro no portal do speciesLink (mostra o registro na interface de busca):
    https://specieslink.net/search/records/collectioncode/<id da coleção>/catalognumber/<número de catálogo>
    (o endereço permanente /guid/<coleção>/<catálogo> devolve só os dados em JSON, por isso não é usado como link).
@@ -158,7 +183,7 @@ function linkSplink(p) {
   return 'https://specieslink.net/search/';   // sem coleção ou número de catálogo: abre apenas a busca
 }
 /* speciesLink API v1.0: GeoJSON; os campos ficam em feature.properties, em camelCase (DwC) */
-function slimSplink(f) {
+export function slimSplink(f) {
   const p = f.properties || {}, c = f.geometry?.coordinates;
   const lat = num(p.decimalLatitude) ?? (c ? +c[1] : null);
   const lng = num(p.decimalLongitude) ?? (c ? +c[0] : null);
@@ -174,7 +199,7 @@ function slimSplink(f) {
   }
   const y = p.yearCollected ? String(p.yearCollected) : '';
   const date = y && +p.monthCollected && +p.dayCollected ? `${y}-${pad2(p.monthCollected)}-${pad2(p.dayCollected)}` : y && +p.monthCollected ? `${y}-${pad2(p.monthCollected)}` : y;
-  const inst = normInst(p.institutionCode);
+  const inst = normInst(p.institutionCode) || instDoCatalogo(p.catalogNumber);
   const chave = p.catalogNumber ? [p.institutionCode, p.collectionCode, p.catalogNumber].filter(Boolean).join(':')
     : p.barcode || hash([sci, lat, lng, date, p.locality].join('|'));
   return {
@@ -182,7 +207,7 @@ function slimSplink(f) {
     alt: num(p.minimumElevationInMeters), jflag: false, k: keyOf(sci, rank), sci, com: '', rank, tph: '', ph: '',
     lat, lng, date, grade: '', user: p.recordedBy || inst || '',
     place: [p.locality, p.county, p.stateProvince].filter(Boolean).join(', '), acc: num(p.coordinatePrecision) ?? undefined, obs: false,
-    uri: linkSplink(p), ds: ['speciesLink', inst, p.collectionCode].filter(Boolean).join(' · '), inatId: 0
+    uri: linkSplink(p), ds: ['speciesLink', inst, p.collectionCode].filter(Boolean).join(' · '), inatId: 0, cat: catKey(inst, p.catalogNumber)
   };
 }
 
@@ -252,7 +277,7 @@ async function coletarSibbr() {
 /* speciesLink exige chave gratuita (secret SPLINK_API_KEY). Sem chave, é ignorado e os dados antigos ficam.
    Filtros iguais aos do site: reino Fungi e estado do ES. Inclui registros sem coordenadas. A API aceita vários
    valores separados por vírgula e devolve no máximo 5000 por página (numberMatched vem na primeira). */
-async function coletarSplink() {
+export async function coletarSplink() {
   const chave = process.env.SPLINK_API_KEY;
   if (!chave) return null;
   const estados = encodeURIComponent('ES,Espírito Santo,Espirito Santo');
@@ -262,23 +287,17 @@ async function coletarSplink() {
   let total = null, recebidos = 0, identicos = 0, colisoes = 0;
   /* A API não garante ordem estável entre páginas: com offset, o mesmo registro vem em duas páginas e outros não vêm
      (4.292 recebidos, 1.292 repetidos idênticos, 3.000 únicos). Por isso repete a coleta e junta o que for novo,
-     até uma passagem não acrescentar nada (máximo de 6). */
+     até uma passagem não acrescentar nada (máximo de 6). O offset avança pelo que a API realmente devolveu,
+     para não pular registros se ela limitar o tamanho da página. */
   let passe = 0, antes = 0;
   do {
     passe++; antes = out.size;
-    for (let off = 0; ; off += LIM) {
-      /* uma página curta (menos que o esperado) quase sempre é resposta parcial da API: tenta de novo antes de seguir */
-      let feats = [];
-      for (let t = 0; t < 4; t++) {
-        const j = await getJSON(url(off));
-        if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
-        if (total === null) total = j.numberMatched ?? null;
-        feats = j.features || [];
-        const esperado = total !== null ? Math.max(0, Math.min(LIM, total - off)) : LIM;
-        if (feats.length >= esperado) break;
-        console.log(`::warning::splink: a página em offset ${off} veio com ${feats.length} de ${esperado} registros; nova tentativa (${t + 1}/4).`);
-        await sleep(3000 * (t + 1));
-      }
+    let off = 0;
+    while (off <= 200000) {
+      const j = await getJSON(url(off));
+      if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
+      if (total === null) total = j.numberMatched ?? null;
+      const feats = j.features || [];
       for (const f of feats) {
         recebidos++;
         const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));
@@ -287,13 +306,14 @@ async function coletarSplink() {
         r.id = `${r.id}~${h}`;                                       // registro diferente com o mesmo id: mantém os dois
         if (!out.has(r.id)) { out.set(r.id, r); colisoes++; } else identicos++;
       }
-      /* só para quando a contagem informada pela API foi alcançada (ou a página veio vazia), não ao primeiro "curto" */
-      if (!feats.length || (total !== null ? off + LIM >= total : feats.length < LIM) || off > 200000) break;
+      off += feats.length;
+      if (!feats.length || (total !== null && off >= total)) break;
       await sleep(500);
     }
     console.log(`splink: passagem ${passe}: ${out.size} únicos (${out.size - antes} novos nesta passagem).`);
   } while (out.size > antes && passe < 6);
   console.log(`splink: ${total ?? '?'} informados pela API, ${recebidos} recebidos, ${identicos} repetidos idênticos, ${colisoes} distintos com o mesmo id, ${out.size} únicos.`);
+  DIAG.splink = { informados: total, recebidos, repetidos: identicos, mesmoIdDistintos: colisoes, unicos: out.size, passagens: passe };
   if (total && out.size < total * 0.9) console.log(`::warning::splink: ${out.size} registros únicos de ${total} informados (${recebidos} recebidos, ${identicos} repetidos idênticos). Se "recebidos" ficar abaixo do total, a API repetiu ou pulou páginas.`);
   return [...out.values()];
 }
@@ -420,6 +440,41 @@ async function resolverLinhagem(nome) {
   j = await getJSON(base);
   return matchOk(j) ? camposLinhagem(j) : [];
 }
+const CAMPOS_TAX = ['kingdom', 'phylum', 'class', 'order', 'family'];
+/* aplica data/taxonomia-correcoes.json: { "correcoes": { "nome completo": {family:"..."} }, "generos": { "gênero": {family:"..."} } } */
+export function aplicarCorrecoes(final, corr) {
+  let n = 0;
+  const aplica = (k, c) => {
+    const v = final[k] && final[k].length ? [...final[k]] : ['', '', '', '', ''];
+    let mudou = false;
+    CAMPOS_TAX.forEach((campo, i) => { if (typeof c[campo] === 'string' && v[i] !== c[campo]) { v[i] = c[campo]; mudou = true; } });
+    if (mudou) { final[k] = v; n++; }
+  };
+  for (const [k, c] of Object.entries(corr.correcoes || {})) if (k in final) aplica(k, c);
+  for (const [g, c] of Object.entries(corr.generos || {})) for (const k of Object.keys(final)) if (k.split(' ')[0] === g) aplica(k, c);
+  return n;
+}
+/* aponta incoerências para conferência humana (não altera nada): gêneros com mais de uma família, famílias com mais de uma
+   ordem e ordens que o Outline of Fungi não reconhece dentro do filo informado */
+export function auditarTaxonomia(final, outline) {
+  const gen = new Map(), fam = new Map();
+  const ordensOutline = new Map();
+  for (const [ph, classes] of Object.entries(outline?.fungi || {})) for (const ords of Object.values(classes)) for (const o of ords) (ordensOutline.get(o) || ordensOutline.set(o, new Set()).get(o)).add(ph);
+  const ordensSuspeitas = [];
+  for (const [k, v] of Object.entries(final)) {
+    if (!v || v.length < 5) continue;
+    const [, ph, , od, fa] = v, g = k.split(' ')[0];
+    if (fa) {
+      const m = gen.get(g) || gen.set(g, new Map()).get(g);
+      (m.get(fa) || m.set(fa, []).get(fa)).push(k);
+      (fam.get(fa) || fam.set(fa, new Set()).get(fa)).add(od);
+    }
+    if (od && outline?.fungi && !(ordensOutline.get(od) || new Set()).has(ph)) ordensSuspeitas.push({ nome: k, filo: ph, ordem: od });
+  }
+  const generos = [...gen].filter(([, m]) => m.size > 1).map(([g, m]) => ({ genero: g, familias: Object.fromEntries([...m].map(([f, l]) => [f, l.length > 6 ? [...l.slice(0, 6), `… +${l.length - 6}`] : l])) })).sort((a, b) => a.genero.localeCompare(b.genero));
+  const familias = [...fam].filter(([, o]) => o.size > 1).map(([f, o]) => ({ familia: f, ordens: [...o].sort() })).sort((a, b) => a.familia.localeCompare(b.familia));
+  return { generosComMaisDeUmaFamilia: generos, familiasComMaisDeUmaOrdem: familias, ordensForaDoOutline: ordensSuspeitas.sort((a, b) => a.nome.localeCompare(b.nome)) };
+}
 async function atualizarTaxonomia(raw) {
   const nomes = new Map();
   for (const a of Object.values(raw)) for (const o of a) if (o.k && o.sci && !nomes.has(o.k)) nomes.set(o.k, o.sci);
@@ -441,6 +496,15 @@ async function atualizarTaxonomia(raw) {
   if (falhas >= 40) throw new Error('GBIF instável: a classificação foi interrompida (os nomes já resolvidos foram guardados)');
   const final = {};
   for (const k of [...nomes.keys()].sort()) if (k in taxa) final[k] = taxa[k];
+  let corr = {};
+  try { corr = JSON.parse(await fs.readFile(TAX_CORR_PATH, 'utf-8')); } catch { /* sem correções */ }
+  const corrigidos = aplicarCorrecoes(final, corr);
+  let outline = null;
+  try { outline = JSON.parse(await fs.readFile(OUTLINE_PATH, 'utf-8')); } catch { /* sem Outline */ }
+  const aud = auditarTaxonomia(final, outline);
+  const audTxt = JSON.stringify({ note: 'Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.', ...aud }, null, 1);
+  let audAnt = ''; try { audAnt = await fs.readFile(TAX_AUD_PATH, 'utf-8'); } catch { /* primeira vez */ }
+  if (audAnt !== audTxt) { await fs.mkdir(path.dirname(TAX_AUD_PATH), { recursive: true }); await fs.writeFile(TAX_AUD_PATH, audTxt, 'utf-8'); }
   const mudou = !ant.taxa || JSON.stringify(ant.taxa) !== JSON.stringify(final);
   if (mudou) {
     await fs.mkdir(path.dirname(TAX_PATH), { recursive: true });
@@ -448,7 +512,8 @@ async function atualizarTaxonomia(raw) {
   }
   const semMatch = Object.values(final).filter(v => !v.length).length;
   console.log(`Taxonomia: ${Object.keys(final).length} nomes (${novos} novos, ${semMatch} sem correspondência)${mudou ? ' (arquivo atualizado)' : ' (sem mudanças)'}.`);
-  return { ok: true, total: Object.keys(final).length, novos, semCorrespondencia: semMatch, changed: mudou };
+  console.log(`Taxonomia: ${corrigidos} correções manuais aplicadas; auditoria: ${aud.generosComMaisDeUmaFamilia.length} gêneros com mais de uma família, ${aud.familiasComMaisDeUmaOrdem.length} famílias com mais de uma ordem, ${aud.ordensForaDoOutline.length} ordens fora do Outline.`);
+  return { ok: true, total: Object.keys(final).length, novos, semCorrespondencia: semMatch, changed: mudou, corrigidos, auditoria: { generos: aud.generosComMaisDeUmaFamilia.length, familias: aud.familiasComMaisDeUmaOrdem.length, ordens: aud.ordensForaDoOutline.length } };
 }
 
 /* ---------- base atual ---------- */
@@ -472,7 +537,7 @@ const GRUPOS = {
 };
 const semEnriquecimento = o => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => !ENRICH.has(k))));
 
-async function main() {
+export async function main() {
   const base = await carregarBase();
   const antigos = FONTES.flatMap(s => base.raw[s]);
 
@@ -492,6 +557,7 @@ async function main() {
       return;
     }
     novos[nome] = res.value;
+    DIAG[nome] = { ...(DIAG[nome] || {}), coletados: res.value.length, anteriores: velhos };
     console.log(`${nome}: ${res.value.length} registros coletados.`);
   });
 
@@ -555,7 +621,7 @@ async function main() {
   await fs.mkdir(path.dirname(STATUS_PATH), { recursive: true });
   await fs.writeFile(STATUS_PATH, JSON.stringify({
     lastChecked: agora.toISOString(), version, total, added: add, changed: chg, removed: rem, changes: mudancas, failureReasons: motivos,
-    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, ffb, taxonomia: taxo
+    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, diagnostico: DIAG, ffb, taxonomia: taxo
   }, null, 2) + '\n', 'utf-8');
 
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -574,4 +640,9 @@ async function main() {
   }
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+export { normInst };
+
+/* roda a coleta só quando o arquivo é executado diretamente (os testes importam as funções sem disparar a rotina) */
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(err => { console.error(err); process.exit(1); });
+}

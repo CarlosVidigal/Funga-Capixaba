@@ -261,10 +261,18 @@ async function coletarSplink() {
   const out = new Map(), assinatura = new Map();
   let total = null, recebidos = 0, identicos = 0, colisoes = 0;
   for (let off = 0; ; off += LIM) {
-    const j = await getJSON(url(off));
-    if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
-    if (total === null) total = j.numberMatched ?? null;
-    const feats = j.features || [];
+    /* uma página curta (menos que o esperado) quase sempre é resposta parcial da API: tenta de novo antes de seguir */
+    let feats = [];
+    for (let t = 0; t < 4; t++) {
+      const j = await getJSON(url(off));
+      if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
+      if (total === null) total = j.numberMatched ?? null;
+      feats = j.features || [];
+      const esperado = total !== null ? Math.max(0, Math.min(LIM, total - off)) : LIM;
+      if (feats.length >= esperado) break;
+      console.log(`::warning::splink: a página em offset ${off} veio com ${feats.length} de ${esperado} registros; nova tentativa (${t + 1}/4).`);
+      await sleep(3000 * (t + 1));
+    }
     for (const f of feats) {
       recebidos++;
       const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));
@@ -273,10 +281,13 @@ async function coletarSplink() {
       r.id = `${r.id}~${h}`;                                       // registro diferente com o mesmo id: mantém os dois
       if (!out.has(r.id)) { out.set(r.id, r); colisoes++; } else identicos++;
     }
-    if (feats.length < LIM || (total !== null && off + LIM >= total) || off > 200000) break;
+    /* só para quando a contagem informada pela API foi alcançada (ou a página veio vazia), não ao primeiro "curto" */
+    if (!feats.length || (total !== null ? off + LIM >= total : feats.length < LIM) || off > 200000) break;
     await sleep(500);
   }
   console.log(`splink: ${total ?? '?'} informados pela API, ${recebidos} recebidos, ${identicos} repetidos idênticos, ${colisoes} distintos com o mesmo id, ${out.size} únicos.`);
+  /* resposta parcial: falha a fonte (os dados anteriores são mantidos) em vez de apagar registros que a API simplesmente não devolveu */
+  if (total && recebidos < total * 0.98) throw new Error(`speciesLink: só ${recebidos} de ${total} registros informados foram recebidos (resposta parcial); registros anteriores mantidos`);
   if (total && out.size < total * 0.9) console.log(`::warning::splink: ${out.size} registros únicos de ${total} informados (${recebidos} recebidos, ${identicos} repetidos idênticos). Se "recebidos" ficar abaixo do total, a API repetiu ou pulou páginas.`);
   return [...out.values()];
 }

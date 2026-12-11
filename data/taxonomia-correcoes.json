@@ -1,0 +1,5 @@
+{
+ "note": "Correções manuais da classificação (kingdom, phylum, class, order, family). A rotina semanal aplica estas correções depois de consultar o GBIF e nunca as sobrescreve. Veja data/auditoria-taxonomia.json para os casos que merecem conferência. Para desfazer uma correção, apague a linha aqui e apague o mesmo nome em data/taxonomia.json (ele será consultado de novo ao GBIF na próxima execução).",
+ "correcoes": {},
+ "generos": {}
+}

@@ -2,9 +2,13 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.1.6 · 11/12/2026
+
+- speciesLink: a base oscilava (4.292, 2.855 e 3.000 registros) porque a API, ao paginar, repetia registros e deixava outros de fora (4.292 recebidos, 1.292 repetidos, 3.000 únicos), e os que faltavam eram apagados. Agora a coleta pede tudo numa só página (limite de 5.000), repete a coleta juntando o que for novo até estabilizar e, se o resultado cair mais de 10% em relação à base, a fonte é tratada como falha e os registros anteriores são mantidos.
+
 ## 1.1.5 · 11/12/2026
 
-- speciesLink: a rotina semanal deixava de buscar páginas quando uma delas vinha incompleta e, por isso, a base oscilava (4.292, 2.855 e 3.000 registros) e apagava registros que continuavam no speciesLink. Agora a página incompleta é buscada de novo, a coleta só termina ao alcançar o total informado pela API e, se faltar mais de 2%, a fonte é tratada como falha e os registros anteriores são mantidos.
+- speciesLink: página incompleta da API passa a ser buscada de novo, e a coleta só termina ao alcançar o total informado.
 
 ## 1.1.4 · 11/12/2026
 

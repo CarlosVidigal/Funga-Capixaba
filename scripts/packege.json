@@ -1,0 +1,10 @@
+{
+  "name": "funga-capixaba",
+  "private": true,
+  "description": "Painel de integração de registros da Funga Capixaba",
+  "scripts": {
+    "test": "node --test",
+    "atualizar": "node scripts/atualizar-dados.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

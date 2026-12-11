@@ -2,6 +2,15 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.2.0 · 11/12/2026
+
+- Aplicativo instalável (PWA): manifesto, ícone e service worker; o painel abre mais rápido e funciona sem conexão com a última versão visitada.
+- Duplicados entre fontes: o mesmo espécime de herbário que chega por mais de um caminho (por exemplo, o VIES pelo JABOT e pelo speciesLink) passa a ser reconhecido pela chave instituição:número de catálogo e contado uma vez. Vale para os registros que informam o número; GBIF e SiBBr passam a trazê-lo a partir da próxima execução semanal.
+- Rotina semanal: o speciesLink informa a instituição a partir do prefixo do número de catálogo (VIES, SAMES/CEUNES); o diagnóstico de cada fonte (informados, recebidos, repetidos, únicos) é gravado no status.json; uma falha de fonte abre um alerta (issue) no GitHub e a issue é fechada quando a rotina volta ao normal.
+- Taxonomia: auditoria automática (data/auditoria-taxonomia.json) e correções manuais (data/taxonomia-correcoes.json).
+- Nova seção “Metodologia” em “O projeto”.
+- Testes automáticos da rotina e verificação a cada alteração no GitHub; actions atualizadas para checkout@v5 e setup-node@v5.
+
 ## 1.1.6 · 11/12/2026
 
 - speciesLink: a base oscilava (4.292, 2.855 e 3.000 registros) porque a API, ao paginar, repetia registros e deixava outros de fora (4.292 recebidos, 1.292 repetidos, 3.000 únicos), e os que faltavam eram apagados. Agora a coleta pede tudo numa só página (limite de 5.000), repete a coleta juntando o que for novo até estabilizar e, se o resultado cair mais de 10% em relação à base, a fonte é tratada como falha e os registros anteriores são mantidos.

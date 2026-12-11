@@ -2,6 +2,14 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.1.5 · 11/12/2026
+
+- speciesLink: a rotina semanal deixava de buscar páginas quando uma delas vinha incompleta e, por isso, a base oscilava (4.292, 2.855 e 3.000 registros) e apagava registros que continuavam no speciesLink. Agora a página incompleta é buscada de novo, a coleta só termina ao alcançar o total informado pela API e, se faltar mais de 2%, a fonte é tratada como falha e os registros anteriores são mantidos.
+
+## 1.1.4 · 11/12/2026
+
+- Removida a parte “Herbários capixabas” (gráfico, ajuda e destaque dos códigos VIES, CAP, CEUNES, MBML e CVRD), porque a contagem não era confiável: o speciesLink não informa a instituição, o MBML chega ao GBIF como “INMA” e o VIES aparece no JABOT e no speciesLink ao mesmo tempo. O filtro e o gráfico “Herbários (instituição)” continuam.
+
 ## 1.1.3 · 05/12/2026
 
 - Links do speciesLink: cada ponto passa a abrir a página do registro no portal do speciesLink (specieslink.net/search/records/…), e não mais a tela de dados em JSON. Os registros já baixados são corrigidos ao abrir o painel.

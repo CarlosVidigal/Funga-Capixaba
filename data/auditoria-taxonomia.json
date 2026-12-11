@@ -1,0 +1,342 @@
+{
+ "note": "Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.",
+ "generosComMaisDeUmaFamilia": [
+  {
+   "genero": "aspergillus",
+   "familias": {
+    "Trichocomaceae": [
+     "aspergillus"
+    ],
+    "Aspergillaceae": [
+     "aspergillus bertholletiae",
+     "aspergillus brunneouniseriatus",
+     "aspergillus diversus",
+     "aspergillus flavipes",
+     "aspergillus flavus",
+     "aspergillus janus",
+     "… +3"
+    ]
+   }
+  },
+  {
+   "genero": "aurantiporus",
+   "familias": {
+    "Meruliaceae": [
+     "aurantiporus"
+    ],
+    "Phanerochaetaceae": [
+     "aurantiporus croceus"
+    ],
+    "Incrustoporiaceae": [
+     "aurantiporus pulcherrimus"
+    ]
+   }
+  },
+  {
+   "genero": "coriolopsis",
+   "familias": {
+    "Polyporaceae": [
+     "coriolopsis",
+     "coriolopsis trogii"
+    ],
+    "Cerrenaceae": [
+     "coriolopsis caperata"
+    ]
+   }
+  },
+  {
+   "genero": "cyphellostereum",
+   "familias": {
+    "Hygrophoraceae": [
+     "cyphellostereum"
+    ],
+    "Rickenellaceae": [
+     "cyphellostereum pusiolum"
+    ]
+   }
+  },
+  {
+   "genero": "exidia",
+   "familias": {
+    "Exidiaceae": [
+     "exidia"
+    ],
+    "Auriculariaceae": [
+     "exidia nigricans"
+    ]
+   }
+  },
+  {
+   "genero": "flabellophora",
+   "familias": {
+    "Steccherinaceae": [
+     "flabellophora",
+     "flabellophora parva"
+    ],
+    "Polyporaceae": [
+     "flabellophora obovata"
+    ]
+   }
+  },
+  {
+   "genero": "hexagonia",
+   "familias": {
+    "Polyporaceae": [
+     "hexagonia",
+     "hexagonia papyracea"
+    ],
+    "Cerrenaceae": [
+     "hexagonia hydnoides"
+    ]
+   }
+  },
+  {
+   "genero": "lecanora",
+   "familias": {
+    "Lecanoraceae": [
+     "lecanora",
+     "lecanora coronulans",
+     "lecanora hybocarpa",
+     "lecanora oreinoides",
+     "lecanora subimmersa"
+    ],
+    "Pertusariaceae": [
+     "lecanora thysanophora"
+    ]
+   }
+  },
+  {
+   "genero": "lycoperdon",
+   "familias": {
+    "Lycoperdaceae": [
+     "lycoperdon fuligineum",
+     "lycoperdon perlatum",
+     "lycoperdon pratense",
+     "lycoperdon subincarnatum"
+    ],
+    "Agaricaceae": [
+     "lycoperdon marginatum"
+    ]
+   }
+  },
+  {
+   "genero": "panus",
+   "familias": {
+    "Panaceae": [
+     "panus",
+     "panus capelariae",
+     "panus strigellus"
+    ],
+    "Polyporaceae": [
+     "panus velutinus"
+    ]
+   }
+  },
+  {
+   "genero": "phallus",
+   "familias": {
+    "Phallaceae": [
+     "phallus",
+     "phallus indusiatus",
+     "phallus purpurascens"
+    ],
+    "Agaricaceae": [
+     "phallus campanulatus"
+    ]
+   }
+  },
+  {
+   "genero": "polyporus",
+   "familias": {
+    "Laetiporaceae": [
+     "polyporus"
+    ],
+    "Polyporaceae": [
+     "polyporus leprieurii",
+     "polyporus sapurema"
+    ]
+   }
+  },
+  {
+   "genero": "russula",
+   "familias": {
+    "Russulaceae": [
+     "russula",
+     "russula rubropunctatissima"
+    ],
+    "Tricholomataceae": [
+     "russula puiggarii"
+    ]
+   }
+  },
+  {
+   "genero": "stilbocrea",
+   "familias": {
+    "Bionectriaceae": [
+     "stilbocrea"
+    ],
+    "Nectriaceae": [
+     "stilbocrea gracilipes"
+    ]
+   }
+  },
+  {
+   "genero": "stropharia",
+   "familias": {
+    "Strophariaceae": [
+     "stropharia"
+    ],
+    "Hymenogastraceae": [
+     "stropharia coronilla"
+    ]
+   }
+  },
+  {
+   "genero": "trechispora",
+   "familias": {
+    "Sistotremataceae": [
+     "trechispora"
+    ],
+    "Hydnodontaceae": [
+     "trechispora thelephora"
+    ]
+   }
+  }
+ ],
+ "familiasComMaisDeUmaOrdem": [
+  {
+   "familia": "Mycosphaerellaceae",
+   "ordens": [
+    "Capnodiales",
+    "Mycosphaerellales"
+   ]
+  }
+ ],
+ "ordensForaDoOutline": [
+  {
+   "nome": "acrostroma annellosynnema",
+   "filo": "Ascomycota",
+   "ordem": "Batistiales"
+  },
+  {
+   "nome": "actinomortierella",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "arcyria",
+   "filo": "Mycetozoa",
+   "ordem": "Trichiales"
+  },
+  {
+   "nome": "benniella",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "cordana",
+   "filo": "Ascomycota",
+   "ordem": "Cordanales"
+  },
+  {
+   "nome": "cordana terrestris",
+   "filo": "Ascomycota",
+   "ordem": "Cordanales"
+  },
+  {
+   "nome": "diderma effusum",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "didymium iridis",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "didymium squamulosum",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "epigaea",
+   "filo": "Tracheophyta",
+   "ordem": "Ericales"
+  },
+  {
+   "nome": "flabellopora",
+   "filo": "Bryozoa",
+   "ordem": "Cheilostomatida"
+  },
+  {
+   "nome": "linnemannia sclerotiella",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "modicella",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "modicella reniformis",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "mortierella",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "mortierella antarctica",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "mortierella rishikesha",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "mortierellaceae",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
+   "nome": "nigrospora oryzae",
+   "filo": "Ascomycota",
+   "ordem": "Trichosphaeriales"
+  },
+  {
+   "nome": "nigrospora vesicularifera",
+   "filo": "Ascomycota",
+   "ordem": "Trichosphaeriales"
+  },
+  {
+   "nome": "physarum",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "physarum album",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "physarum bethelii",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
+   "nome": "stemonitis herbatica",
+   "filo": "Mycetozoa",
+   "ordem": "Stemonitidales"
+  },
+  {
+   "nome": "wiesneriomyces laurinus",
+   "filo": "Ascomycota",
+   "ordem": "Wiesneriomycetales"
+  }
+ ]
+}

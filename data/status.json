@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-12-11T11:15:47.194Z",
-  "version": 14,
-  "total": 27264,
-  "added": 1310,
-  "changed": 26,
-  "removed": 81,
+  "lastChecked": "2026-12-11T13:34:49.963Z",
+  "version": 15,
+  "total": 27340,
+  "added": 81,
+  "changed": 17436,
+  "removed": 5,
   "changes": {
     "inat": {
-      "added": 3,
-      "changed": 6,
+      "added": 0,
+      "changed": 2,
       "removed": 0
     },
     "gbif": {
-      "added": 10,
-      "changed": 0,
+      "added": 0,
+      "changed": 13223,
       "removed": 0
     },
     "splink": {
-      "added": 1297,
-      "changed": 20,
-      "removed": 81
+      "added": 81,
+      "changed": 4211,
+      "removed": 5
     }
   },
   "failureReasons": {
@@ -34,6 +34,26 @@
     "sibbr"
   ],
   "sourcesSkipped": [],
+  "diagnostico": {
+    "splink": {
+      "informados": 4292,
+      "recebidos": 8584,
+      "repetidos": 4292,
+      "mesmoIdDistintos": 467,
+      "unicos": 4292,
+      "passagens": 2,
+      "coletados": 4292,
+      "anteriores": 4216
+    },
+    "inat": {
+      "coletados": 9770,
+      "anteriores": 9770
+    },
+    "gbif": {
+      "coletados": 13223,
+      "anteriores": 13223
+    }
+  },
   "ffb": {
     "ok": true,
     "names": 9196,
@@ -44,9 +64,15 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2336,
-    "novos": 25,
+    "total": 2337,
+    "novos": 1,
     "semCorrespondencia": 6,
-    "changed": true
+    "changed": true,
+    "corrigidos": 0,
+    "auditoria": {
+      "generos": 16,
+      "familias": 1,
+      "ordens": 30
+    }
   }
 }

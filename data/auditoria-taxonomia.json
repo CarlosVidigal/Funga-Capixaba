@@ -244,6 +244,11 @@
    "ordem": "Cordanales"
   },
   {
+   "nome": "craterium",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
    "nome": "diderma effusum",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
@@ -259,6 +264,11 @@
    "ordem": "Physarales"
   },
   {
+   "nome": "diplodium",
+   "filo": "Tracheophyta",
+   "ordem": "Asparagales"
+  },
+  {
    "nome": "epigaea",
    "filo": "Tracheophyta",
    "ordem": "Ericales"
@@ -269,9 +279,19 @@
    "ordem": "Cheilostomatida"
   },
   {
+   "nome": "fuligo",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
+  },
+  {
    "nome": "linnemannia sclerotiella",
    "filo": "Mucoromycota",
    "ordem": "Mortierellales"
+  },
+  {
+   "nome": "lycogala",
+   "filo": "Mycetozoa",
+   "ordem": "Cribrariales"
   },
   {
    "nome": "modicella",
@@ -332,6 +352,11 @@
    "nome": "stemonitis herbatica",
    "filo": "Mycetozoa",
    "ordem": "Stemonitidales"
+  },
+  {
+   "nome": "trichosphaeria",
+   "filo": "Ascomycota",
+   "ordem": "Trichosphaeriales"
   },
   {
    "nome": "wiesneriomyces laurinus",

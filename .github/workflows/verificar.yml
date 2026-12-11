@@ -1,0 +1,27 @@
+name: Verificar
+
+# Roda a cada alteração: testes da rotina, versão em sincronia (painel, CHANGELOG, service worker),
+# JSONs válidos e sintaxe do painel. Não usa chaves nem acessa as fontes de dados.
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ['data/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Sintaxe do script de coleta
+        run: node --check scripts/atualizar-dados.mjs
+      - name: Testes
+        run: npm test

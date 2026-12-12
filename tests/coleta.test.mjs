@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, resolverLinhagem, lerIndexFungorum, nomeAtualIndexFungorum, consultarIndexFungorum, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -173,4 +173,77 @@ test('o Outline of Fungi manda em filo e classe quando a ordem consta nele', () 
   assert.equal(final['incertae sedis'][1], 'Ascomycota');
   assert.equal(final['incertae sedis'][2], 'ClasseGBIF');                 // classe "Incertae sedis" não sobrescreve
   assert.equal(final['planta'][1], 'Tracheophyta');                       // só Fungi
+});
+
+test('Outline: o gênero define família, ordem, classe e filo; gênero aceito não vira sinônimo', () => {
+  const outline = { fungi: { Basidiomycota: { Agaricomycetes: ['Agaricales', 'Boletales'] } } };
+  const taxa = {
+    generos: { Agaricus: ['Agaricaceae', 'Agaricales', 'Agaricomycetes', 'Basidiomycota'], Gomphidius: ['Gomphidiaceae', 'Boletales', 'Agaricomycetes', 'Basidiomycota'], Wiesneriomyces: ['Wiesneriomycetaceae', 'Tubeufiales', 'Dothideomycetes', 'Ascomycota'] },
+    familias: { Agaricaceae: ['Agaricales', 'Agaricomycetes', 'Basidiomycota'], Peltigeraceae: ['Peltigerales', 'Lecanoromycetes', 'Ascomycota'] },
+    sinonimos: { generos: { Agaricus: 'Gomphidius' }, familias: { Lobariaceae: 'Peltigeraceae' }, ordens: { Wiesneriomycetales: 'Tubeufiales' }, classes: {} }
+  };
+  const final = {
+    'agaricus campestris': ['Fungi', 'Basidiomycota', 'Agaricomycetes', 'Boletales', 'Gomphidiaceae'],            // GBIF errado; "Agaricus" também aparece como sinônimo de outro gênero
+    'wiesneriomyces laurinus': ['Fungi', 'Ascomycota', 'Dothideomycetes', 'Wiesneriomycetales', ''],
+    'sticta weigelii': ['Fungi', 'Ascomycota', 'Lecanoromycetes', 'Peltigerales', 'Lobariaceae']
+  };
+  const div = [];
+  alinharComOutline(final, outline, taxa, div);
+  assert.deepEqual(final['agaricus campestris'].slice(3), ['Agaricales', 'Agaricaceae']);   // gênero aceito vale mais que o sinônimo
+  assert.deepEqual(final['wiesneriomyces laurinus'].slice(3), ['Tubeufiales', 'Wiesneriomycetaceae']);
+  assert.equal(final['sticta weigelii'][4], 'Peltigeraceae');                                // Lobariaceae = Peltigeraceae
+  assert.ok(div.some(d => d.nome === 'agaricus campestris'));
+});
+
+test('sinonímia: o gênero do nome aceito decide a família (Chiodecton sanguineum → Herpothallon → Arthoniaceae)', async () => {
+  globalThis.fetch = async () => respostaOk({ matchType: 'EXACT', confidence: 98, status: 'SYNONYM', synonym: true, kingdom: 'Fungi', phylum: 'Ascomycota', class: 'Arthoniomycetes', order: 'Arthoniales', family: 'Arthoniaceae', genus: 'Herpothallon', species: 'Herpothallon sanguineum' });
+  const r = await resolverLinhagem('Chiodecton sanguineum');
+  assert.equal(r.aceito, 'herpothallon sanguineum');
+  const outline = { fungi: { Ascomycota: { Arthoniomycetes: ['Arthoniales'] } } };
+  const taxa = { generos: { Chiodecton: ['Roccellaceae', 'Arthoniales', 'Arthoniomycetes', 'Ascomycota'], Herpothallon: ['Arthoniaceae', 'Arthoniales', 'Arthoniomycetes', 'Ascomycota'] }, familias: {}, sinonimos: {} };
+  const final = { 'chiodecton sanguineum': r.l, chiodecton: ['Fungi', 'Ascomycota', 'Arthoniomycetes', 'Arthoniales', 'Roccellaceae'] };
+  alinharComOutline(final, outline, taxa, [], { 'chiodecton sanguineum': r.aceito });
+  assert.equal(final['chiodecton sanguineum'][4], 'Arthoniaceae');   // o nome antigo NÃO herda a família do gênero Chiodecton
+  assert.equal(final.chiodecton[4], 'Roccellaceae');                  // o gênero Chiodecton em si continua em Roccellaceae
+});
+
+test('resolverLinhagem: nome aceito não gera sinonímia', async () => {
+  globalThis.fetch = async () => respostaOk({ matchType: 'EXACT', confidence: 99, status: 'ACCEPTED', synonym: false, kingdom: 'Fungi', phylum: 'Basidiomycota', class: 'Agaricomycetes', order: 'Agaricales', family: 'Agaricaceae', genus: 'Agaricus', species: 'Agaricus campestris' });
+  const r = await resolverLinhagem('Agaricus campestris');
+  assert.equal(r.aceito, '');
+  assert.equal(r.l[4], 'Agaricaceae');
+});
+
+const xmlIF = `<NewDataSet>
+<IndexFungorum><NAME_x0020_OF_x0020_FUNGUS>Chiodecton sanguineum</NAME_x0020_OF_x0020_FUNGUS><AUTHORS>(Sw.) Vain.</AUTHORS><INFRASPECIFIC_x0020_RANK>sp.</INFRASPECIFIC_x0020_RANK><RECORD_x0020_NUMBER>382647</RECORD_x0020_NUMBER><CURRENT_x0020_NAME>Herpothallon sanguineum</CURRENT_x0020_NAME><CURRENT_x0020_NAME_x0020_RECORD_x0020_NUMBER>366532</CURRENT_x0020_NAME_x0020_RECORD_x0020_NUMBER><NAME_x0020_STATUS>Legitimate</NAME_x0020_STATUS></IndexFungorum>
+<IndexFungorum><NAME_x0020_OF_x0020_FUNGUS>Chiodecton sanguineum f. rosaceocinctum</NAME_x0020_OF_x0020_FUNGUS><INFRASPECIFIC_x0020_RANK>f.</INFRASPECIFIC_x0020_RANK><RECORD_x0020_NUMBER>602728</RECORD_x0020_NUMBER><CURRENT_x0020_NAME_x0020_RECORD_x0020_NUMBER>481413</CURRENT_x0020_NAME_x0020_RECORD_x0020_NUMBER><NAME_x0020_STATUS>Orthographic variant</NAME_x0020_STATUS></IndexFungorum>
+<IndexFungorum><NAME_x0020_OF_x0020_FUNGUS>Chiodecton sanguineum f. roseocincta</NAME_x0020_OF_x0020_FUNGUS><INFRASPECIFIC_x0020_RANK>f.</INFRASPECIFIC_x0020_RANK><RECORD_x0020_NUMBER>481413</RECORD_x0020_NUMBER><CURRENT_x0020_NAME>Herpothallon roseocinctum</CURRENT_x0020_NAME><NAME_x0020_STATUS>Legitimate</NAME_x0020_STATUS></IndexFungorum>
+</NewDataSet>`;
+
+test('Index Fungorum: o nome atual vem do campo CURRENT NAME do registro da espécie', () => {
+  const regs = lerIndexFungorum(xmlIF);
+  assert.equal(regs.length, 3);
+  assert.equal(nomeAtualIndexFungorum(regs, 'chiodecton sanguineum'), 'herpothallon sanguineum');
+});
+
+test('Index Fungorum: nome sem opinião taxonômica, já atual ou ausente devolve vazio', () => {
+  const regs = lerIndexFungorum(xmlIF);
+  assert.equal(nomeAtualIndexFungorum(regs, 'herpothallon sanguineum'), '');                 // não está na lista
+  assert.equal(nomeAtualIndexFungorum(lerIndexFungorum('<NewDataSet><IndexFungorum><NAME_x0020_OF_x0020_FUNGUS>Agaricus campestris</NAME_x0020_OF_x0020_FUNGUS><INFRASPECIFIC_x0020_RANK>sp.</INFRASPECIFIC_x0020_RANK><RECORD_x0020_NUMBER>1</RECORD_x0020_NUMBER><CURRENT_x0020_NAME>Agaricus campestris</CURRENT_x0020_NAME></IndexFungorum></NewDataSet>'), 'agaricus campestris'), '');
+});
+
+test('Index Fungorum: variante ortográfica segue o registro do nome correto', () => {
+  const regs = lerIndexFungorum(xmlIF.replace('Chiodecton sanguineum</NAME', 'Chiodecton sanguineum f. rosaceocinctum</NAME').replace('sp.</INFRASPECIFIC', 'sp.</INFRASPECIFIC'));
+  const variante = regs.find(r => r.numero === '602728');
+  assert.equal(variante.atual, '');
+  assert.equal(nomeAtualIndexFungorum([{ ...variante, rank: 'sp.', nome: 'x y' }, regs.find(r => r.numero === '481413')], 'x y'), 'herpothallon roseocinctum');
+});
+
+test('Index Fungorum: a consulta usa o serviço e ignora nomes que não são binômios', async () => {
+  let chamadas = 0;
+  globalThis.fetch = async () => { chamadas++; return { ok: true, status: 200, text: async () => xmlIF }; };
+  assert.equal(await consultarIndexFungorum('chiodecton sanguineum'), 'herpothallon sanguineum');
+  assert.equal(await consultarIndexFungorum('lentinus aff. crinitus'), '');
+  assert.equal(await consultarIndexFungorum('chiodecton'), '');
+  assert.equal(chamadas, 1);
 });

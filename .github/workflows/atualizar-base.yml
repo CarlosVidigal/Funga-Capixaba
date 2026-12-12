@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Coletar iNaturalist, GBIF, SiBBr e speciesLink
+      - name: Coletar iNaturalist, GBIF e speciesLink
         env:
           # Opcional: cadastre sua chave do speciesLink em Settings > Secrets and variables > Actions
           SPLINK_API_KEY: ${{ secrets.SPLINK_API_KEY }}

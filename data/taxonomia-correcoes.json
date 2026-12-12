@@ -1,25 +1,14 @@
 {
- "note": "Correções manuais da classificação (kingdom, phylum, class, order, family). A rotina semanal aplica estas correções depois de consultar o GBIF e nunca as sobrescreve. Filo, classe e ordem seguem o Outline of Fungi automaticamente (data/outline-fungi.json); use este arquivo para o que o Outline não cobre, como famílias e ordens ausentes dele. Veja data/auditoria-taxonomia.json para os casos que merecem conferência. Chaves: \"correcoes\" (nome completo), \"generos\" (todos os taxa do gênero) e \"familias\" (todos os taxa da família). Para desfazer uma correção, apague a linha aqui e apague o mesmo nome em data/taxonomia.json (ele será consultado de novo ao GBIF na próxima execução).",
+ "note": "Correções manuais da classificação (kingdom, phylum, class, order, family). Filo, classe, ordem e família seguem o Outline of Fungi automaticamente (data/outline-fungi.json e data/outline-taxa.json, gerados por scripts/importar-outline.mjs); use este arquivo só para o que o Outline não cobre ou para nomes antigos de espécies hoje em outro gênero. Chaves: \"correcoes\" (nome completo), \"generos\" (todos os taxa do gênero) e \"familias\" (todos os taxa da família). Estas correções valem por cima do Outline e nunca são sobrescritas pela rotina. Para desfazer uma correção, apague a linha aqui e apague o mesmo nome em data/taxonomia.json (ele será reclassificado na próxima execução).",
  "correcoes": {
   "flabellopora obovata": {
    "kingdom": "Fungi",
    "phylum": "Basidiomycota",
    "class": "Agaricomycetes",
    "order": "Polyporales",
-   "family": "Polyporaceae"
+   "family": "Steccherinaceae"
   }
  },
- "generos": {
-  "amauroderma": {
-   "family": "Ganodermataceae"
-  },
-  "aspergillus": {
-   "family": "Aspergillaceae"
-  }
- },
- "familias": {
-  "Mycosphaerellaceae": {
-   "order": "Mycosphaerellales"
-  }
- }
+ "generos": {},
+ "familias": {}
 }

@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.2.2 · 12/12/2026
+
+- GBIF: a rotina passa a consultar as três formas de recortar o Espírito Santo (divisão administrativa, polígono e texto do estado) e a ficar com a que trouxe mais registros, e retoma a lista quando a API a encerra antes do fim. Antes, uma forma que “funcionava” mas devolvia só uma parte (4.474 registros em vez de 13.223) derrubava a coleta do GBIF.
+
 ## 1.2.1 · 11/12/2026
 
 - Verificação automática no GitHub: o fluxo “Verificar” passa a chamar o Node direto (node --test), sem depender do package.json.

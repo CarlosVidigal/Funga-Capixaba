@@ -7,7 +7,7 @@
  * carrega o arquivo diretamente. Autor do app: Dr. Carlos Augusto Vidigal Fraga Jr.
  *
  * Regras:
- *  - Baixa TUDO de cada fonte, com paginação completa (iNaturalist, GBIF, SiBBr, speciesLink).
+ *  - Baixa TUDO de cada fonte, com paginação completa (iNaturalist, GBIF, speciesLink).
  *  - Compara com a versão anterior por id e conta novos, alterados e removidos.
  *  - Fonte que falha (ou volta com menos de metade dos registros antigos) mantém os dados antigos.
  *  - Só grava a base (e sobe a versão) quando algo mudou. data/status.json é regravado
@@ -41,7 +41,6 @@ const RB_DS = '4300f8d5-1ae5-49e5-a101-63894b005868'; // herbário RB (JBRJ), co
 const JABOT_HERB = ['RB', 'VIES', 'CAP', 'CEUNES', 'MBML', 'CVRD', 'UFES', 'SRVD'];
 const ES_WKT = 'POLYGON((-41.9 -21.35,-39.6 -21.35,-39.6 -17.85,-41.9 -17.85,-41.9 -21.35))';
 const ST_ES = 'stateProvince=Esp%C3%ADrito%20Santo&stateProvince=Espirito%20Santo';
-const SB = 'https://biocache-service.sibbr.gov.br/biocache-service/occurrences/search';
 const SPLINK = 'https://specieslink.net/ws/1.0/search';
 // Flora e Funga do Brasil: arquivo Darwin Core do IPT do JBRJ (fonte primária; a cópia do GBIF é mais antiga)
 const FFB_URLS = [
@@ -119,22 +118,6 @@ function slimGbif(o) {
   };
 }
 
-function slimSibbr(o) {
-  let ic = (o.institutionCode || o.institutionName || '').toUpperCase();
-  if (ic.includes('SAMES')) ic = 'CEUNES';
-  if (ic === 'UFES' || ic.includes('UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO')) ic = 'VIES';
-  if (ic === 'SRVD' || ic.includes('RESERVA NATURAL VALE')) ic = 'CVRD';
-  const sci = o.species || o.genus || o.family || o.scientificName || '';
-  const jb = /Jardim Bot[aâ]nico do Rio de Janeiro|\bRB\b|jabot|jbrj/i.test([o.dataResourceName, ic, ic].filter(Boolean).join(' '));
-  return {
-    src: jb ? 'jabot' : 'sibbr', via: 'sibbr', id: 's' + o.uuid, rec: o.recordedBy || '', uf: o.stateProvince || o.state || '', cty: o.municipality || o.county || '',
-    inst: ic, alt: num(o.minimumElevationInMeters ?? o.elevation ?? o.verbatimElevation), jflag: jb, k: keyOf(sci), sci, com: fixPt(o.vernacularName),
-    rank: rk(o), tph: '', ph: o.image || '',
-    lat: o.decimalLatitude ?? null, lng: o.decimalLongitude ?? null, date: isoDate(o.eventDate), grade: '',
-    user: o.recordedBy || ic || '', place: [o.locality, o.municipality || o.county, o.stateProvince || o.state].filter(Boolean).join(', '),
-    acc: o.coordinateUncertaintyInMeters, obs: false, uri: 'https://ala-hub.sibbr.gov.br/ala-hub/occurrences/' + o.uuid, ds: o.dataResourceName || ic || '', cat: catKey(ic, o.catalogNumber)
-  };
-}
 
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const pad2 = v => String(v).padStart(2, '0');
@@ -302,27 +285,6 @@ export async function coletarGbif() {
   return [...melhor.mapa.values()];
 }
 
-async function coletarSibbr() {
-  const tentativas = [{ fq: 'state:"Espírito Santo"' }, { fq: 'stateProvince:"Espírito Santo"' }, { fq: 'state:"Espirito Santo"' }, { wkt: ES_WKT }];
-  const par = f => f.fq ? '&fq=' + encodeURIComponent(f.fq) : '&wkt=' + encodeURIComponent(f.wkt);
-  let sel = null, total = 0, ultimoErro = '';
-  for (const f of tentativas) {
-    try {
-      const j = await getJSON(`${SB}?q=kingdom:Fungi${par(f)}&pageSize=0&facet=false`);
-      if (j.totalRecords > 0) { sel = f; total = j.totalRecords; break; }
-      ultimoErro = 'resposta sem registros';
-    } catch (e) { ultimoErro = String(e.message || e); /* tenta a próxima estratégia */ }
-  }
-  if (!sel) throw new Error(/403/.test(ultimoErro) ? 'o servidor do SiBBr negou o acesso (HTTP 403) a esta execução; os registros anteriores foram mantidos' : `SiBBr sem resultado para fungos do ES (último erro: ${ultimoErro})`);
-  const out = new Map();
-  for (let i = 0; i < total; i += 500) {
-    const j = await getJSON(`${SB}?q=kingdom:Fungi${par(sel)}&pageSize=500&start=${i}&startIndex=${i}&facet=false`);
-    if (!j.occurrences?.length) break;
-    for (const o of j.occurrences) { const r = slimSibbr(o); out.set(r.id, r); }
-    await sleep(300);
-  }
-  return [...out.values()];
-}
 
 /* speciesLink exige chave gratuita (secret SPLINK_API_KEY). Sem chave, é ignorado e os dados antigos ficam.
    Filtros iguais aos do site: reino Fungi e estado do ES. Inclui registros sem coordenadas. A API aceita vários
@@ -590,9 +552,12 @@ const semEnriquecimento = o => JSON.stringify(Object.fromEntries(Object.entries(
 
 export async function main() {
   const base = await carregarBase();
-  const antigos = FONTES.flatMap(s => base.raw[s]);
+  /* O SiBBr deixou de ser consultado (o servidor bloqueia as execuções do GitHub com HTTP 403): os registros antigos dele saem da base. */
+  const todosAntigos = FONTES.flatMap(s => base.raw[s]);
+  const antigos = todosAntigos.filter(o => o.via !== 'sibbr');
+  if (todosAntigos.length !== antigos.length) console.log(`SiBBr: fonte descontinuada; ${todosAntigos.length - antigos.length} registros antigos removidos da base.`);
 
-  const consultas = { inat: coletarInat, gbif: coletarGbif, sibbr: coletarSibbr, splink: coletarSplink };
+  const consultas = { inat: coletarInat, gbif: coletarGbif, splink: coletarSplink };
   const nomes = Object.keys(consultas);
   const resultados = await Promise.allSettled(nomes.map(n => comTempo(n, consultas[n](), 22 * 60000)));
 
@@ -676,7 +641,7 @@ export async function main() {
   }, null, 2) + '\n', 'utf-8');
 
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const grupos = { inat: 'iNaturalist', gbif: 'GBIF (inclui JABOT via GBIF)', sibbr: 'SiBBr (inclui JABOT via SiBBr)', splink: 'speciesLink' };
+    const grupos = { inat: 'iNaturalist', gbif: 'GBIF (inclui JABOT via GBIF)', splink: 'speciesLink' };
     const md = `### Base Funga Capixaba · v${version}\n\n| Fonte | Registros |\n|---|---|\n` +
       Object.entries(porFonte).map(([s, n]) => `| ${s} | ${n} |`).join('\n') +
       `\n\n**Mudanças nesta execução** (total: +${add} novos · ${chg} alterados · ${rem} removidos)\n\n| Fonte | Novos | Alterados | Removidos | Situação |\n|---|---|---|---|---|\n` +

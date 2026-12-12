@@ -24,4 +24,4 @@ jobs:
       - name: Sintaxe do script de coleta
         run: node --check scripts/atualizar-dados.mjs
       - name: Testes
-        run: npm test
+        run: node --test

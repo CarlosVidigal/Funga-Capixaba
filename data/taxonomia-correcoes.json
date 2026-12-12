@@ -1,5 +1,5 @@
 {
- "note": "Correções manuais da classificação (kingdom, phylum, class, order, family). A rotina semanal aplica estas correções depois de consultar o GBIF e nunca as sobrescreve. Veja data/auditoria-taxonomia.json para os casos que merecem conferência. Chaves: \"correcoes\" (nome completo), \"generos\" (todos os taxa do gênero) e \"familias\" (todos os taxa da família). Para desfazer uma correção, apague a linha aqui e apague o mesmo nome em data/taxonomia.json (ele será consultado de novo ao GBIF na próxima execução).",
+ "note": "Correções manuais da classificação (kingdom, phylum, class, order, family). A rotina semanal aplica estas correções depois de consultar o GBIF e nunca as sobrescreve. Filo, classe e ordem seguem o Outline of Fungi automaticamente (data/outline-fungi.json); use este arquivo para o que o Outline não cobre, como famílias e ordens ausentes dele. Veja data/auditoria-taxonomia.json para os casos que merecem conferência. Chaves: \"correcoes\" (nome completo), \"generos\" (todos os taxa do gênero) e \"familias\" (todos os taxa da família). Para desfazer uma correção, apague a linha aqui e apague o mesmo nome em data/taxonomia.json (ele será consultado de novo ao GBIF na próxima execução).",
  "correcoes": {
   "flabellopora obovata": {
    "kingdom": "Fungi",
@@ -20,10 +20,6 @@
  "familias": {
   "Mycosphaerellaceae": {
    "order": "Mycosphaerellales"
-  },
-  "Mortierellaceae": {
-   "phylum": "Mortierellomycota",
-   "class": "Mortierellomycetes"
   }
  }
 }

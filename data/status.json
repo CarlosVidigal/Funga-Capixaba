@@ -1,14 +1,14 @@
 {
-  "lastChecked": "2026-12-12T16:57:38.018Z",
-  "version": 19,
+  "lastChecked": "2026-12-12T17:35:18.146Z",
+  "version": 20,
   "total": 27291,
   "added": 0,
-  "changed": 1,
+  "changed": 12,
   "removed": 0,
   "changes": {
     "inat": {
       "added": 0,
-      "changed": 1,
+      "changed": 12,
       "removed": 0
     },
     "gbif": {
@@ -85,11 +85,11 @@
     "novos": 0,
     "semCorrespondencia": 8,
     "changed": true,
-    "corrigidos": 0,
+    "corrigidos": 22,
     "auditoria": {
-      "generos": 26,
-      "familias": 1,
-      "ordens": 22
+      "generos": 24,
+      "familias": 0,
+      "ordens": 13
     }
   }
 }

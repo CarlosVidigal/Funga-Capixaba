@@ -2,44 +2,6 @@
  "note": "Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.",
  "generosComMaisDeUmaFamilia": [
   {
-   "genero": "amauroderma",
-   "familias": {
-    "Polyporaceae": [
-     "amauroderma",
-     "amauroderma camerarium",
-     "amauroderma praetervisum",
-     "amauroderma schomburgkii",
-     "amauroderma sprucei"
-    ],
-    "Ganodermataceae": [
-     "amauroderma intermedium"
-    ]
-   }
-  },
-  {
-   "genero": "aspergillus",
-   "familias": {
-    "Trichocomaceae": [
-     "aspergillus",
-     "aspergillus aspergillus aculeatus",
-     "aspergillus aspergillus awamori",
-     "aspergillus aspergillus flavus",
-     "aspergillus aspergillus foetidus",
-     "aspergillus aspergillus japonicus",
-     "… +1"
-    ],
-    "Aspergillaceae": [
-     "aspergillus bertholletiae",
-     "aspergillus brunneouniseriatus",
-     "aspergillus diversus",
-     "aspergillus flavipes",
-     "aspergillus flavus",
-     "aspergillus janus",
-     "… +3"
-    ]
-   }
-  },
-  {
    "genero": "aurantiporus",
    "familias": {
     "Meruliaceae": [
@@ -359,15 +321,7 @@
    }
   }
  ],
- "familiasComMaisDeUmaOrdem": [
-  {
-   "familia": "Mycosphaerellaceae",
-   "ordens": [
-    "Capnodiales",
-    "Mycosphaerellales"
-   ]
-  }
- ],
+ "familiasComMaisDeUmaOrdem": [],
  "ordensForaDoOutline": [
   {
    "nome": "acrostroma annellosynnema",
@@ -375,19 +329,9 @@
    "ordem": "Batistiales"
   },
   {
-   "nome": "actinomortierella",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
    "nome": "arcyria",
    "filo": "Mycetozoa",
    "ordem": "Trichiales"
-  },
-  {
-   "nome": "benniella",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
   },
   {
    "nome": "cordana terrestris",
@@ -405,49 +349,14 @@
    "ordem": "Ericales"
   },
   {
-   "nome": "flabellopora obovata",
-   "filo": "Bryozoa",
-   "ordem": "Cheilostomatida"
-  },
-  {
    "nome": "fuligo septica",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
   },
   {
-   "nome": "linnemannia sclerotiella",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
    "nome": "lycogala epidendrum",
    "filo": "Mycetozoa",
    "ordem": "Cribrariales"
-  },
-  {
-   "nome": "modicella reniformis",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
-   "nome": "mortierella",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
-   "nome": "mortierella antarctica",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
-   "nome": "mortierella rishikesha",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
-   "nome": "mortierellaceae",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
   },
   {
    "nome": "nigrospora oryzae",

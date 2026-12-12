@@ -164,6 +164,16 @@ function instDoCatalogo(cat) {
   const m = String(cat || '').trim().match(/^([A-Za-z]{2,10})[\s:_-]*\d/);
   return m ? normInst(m[1]) : '';
 }
+/* Limita o tempo de cada fonte: se uma travar, ela conta como falha (os dados antigos ficam) e as outras ainda são salvas. */
+export function comTempo(nome, promessa, ms) {
+  const t0 = Date.now();
+  let timer;
+  const limite = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`${nome}: passou do limite de ${Math.round(ms / 60000)} min; resposta descartada`)), ms); });
+  return Promise.race([promessa, limite]).then(
+    v => { clearTimeout(timer); console.log(`${nome}: coleta concluída em ${((Date.now() - t0) / 60000).toFixed(1)} min.`); return v; },
+    e => { clearTimeout(timer); console.log(`${nome}: coleta terminou com erro após ${((Date.now() - t0) / 60000).toFixed(1)} min.`); throw e; }
+  );
+}
 /* diagnóstico por fonte, gravado em data/status.json */
 const DIAG = {};
 /* Página do próprio registro no portal do speciesLink (mostra o registro na interface de busca):
@@ -254,14 +264,16 @@ export async function coletarGbif() {
   const formas = [['gadmGid=BRA.8_1', 'divisão administrativa (GADM)'], ['country=BR&geometry=' + encodeURIComponent(ES_WKT), 'polígono'], ['country=BR&hasCoordinate=true&' + ST_ES, 'texto do estado']];
   let melhor = null, ultimo = null;
   const tentativas = [];
-  for (const [qs, nome] of formas) {
+  /* as três formas rodam ao mesmo tempo: o tempo total é o da mais lenta, não a soma (a rotina tem limite de tempo no GitHub) */
+  const rodadas = await Promise.all(formas.map(async ([qs, nome]) => {
     const m = new Map();
-    try {
-      const r = await gbifPaginas(qs, m);
-      tentativas.push({ forma: nome, informados: r.informados, recebidos: r.recebidos, unicos: m.size });
-      console.log(`gbif: ${nome}: ${m.size} registros únicos (${r.informados ?? '?'} informados pela API).`);
-      if (!melhor || m.size > melhor.mapa.size) melhor = { mapa: m, nome };
-    } catch (e) { ultimo = e; tentativas.push({ forma: nome, erro: String(e.message || e) }); console.log(`::warning::gbif: a forma "${nome}" falhou: ${e.message || e}`); }
+    try { return { nome, m, r: await gbifPaginas(qs, m) }; } catch (e) { return { nome, erro: e }; }
+  }));
+  for (const { nome, m, r, erro } of rodadas) {
+    if (erro) { ultimo = erro; tentativas.push({ forma: nome, erro: String(erro.message || erro) }); console.log(`::warning::gbif: a forma "${nome}" falhou: ${erro.message || erro}`); continue; }
+    tentativas.push({ forma: nome, informados: r.informados, recebidos: r.recebidos, unicos: m.size });
+    console.log(`gbif: ${nome}: ${m.size} registros únicos (${r.informados ?? '?'} informados pela API).`);
+    if (!melhor || m.size > melhor.mapa.size) melhor = { mapa: m, nome };
   }
   if (!melhor) throw new Error((ultimo?.message || 'falha') + ' (tentadas 3 formas de consulta)');
   DIAG.gbif = { escolhida: melhor.nome, formas: tentativas };
@@ -560,7 +572,7 @@ export async function main() {
 
   const consultas = { inat: coletarInat, gbif: coletarGbif, sibbr: coletarSibbr, splink: coletarSplink };
   const nomes = Object.keys(consultas);
-  const resultados = await Promise.allSettled(nomes.map(n => consultas[n]()));
+  const resultados = await Promise.allSettled(nomes.map(n => comTempo(n, consultas[n](), 22 * 60000)));
 
   const novos = {}, falhas = [], puladas = [], motivos = {}, mudancas = {};
   resultados.forEach((res, i) => {
@@ -661,5 +673,6 @@ export { normInst };
 
 /* roda a coleta só quando o arquivo é executado diretamente (os testes importam as funções sem disparar a rotina) */
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  main().catch(err => { console.error(err); process.exit(1); });
+  /* sai explicitamente: uma coleta descartada por tempo não pode manter o processo vivo */
+  main().then(() => process.exit(0), err => { console.error(err); process.exit(1); });
 }

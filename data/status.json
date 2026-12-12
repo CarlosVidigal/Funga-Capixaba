@@ -1,37 +1,37 @@
 {
-  "lastChecked": "2026-12-11T13:34:49.963Z",
-  "version": 15,
-  "total": 27340,
-  "added": 81,
-  "changed": 17436,
+  "lastChecked": "2026-12-12T12:51:07.909Z",
+  "version": 16,
+  "total": 27345,
+  "added": 10,
+  "changed": 61,
   "removed": 5,
   "changes": {
     "inat": {
-      "added": 0,
-      "changed": 2,
+      "added": 5,
+      "changed": 1,
       "removed": 0
     },
-    "gbif": {
+    "sibbr": {
       "added": 0,
-      "changed": 13223,
+      "changed": 55,
       "removed": 0
     },
     "splink": {
-      "added": 81,
-      "changed": 4211,
+      "added": 5,
+      "changed": 5,
       "removed": 5
     }
   },
   "failureReasons": {
-    "sibbr": "o servidor do SiBBr negou o acesso (HTTP 403) a esta execução; os registros anteriores foram mantidos"
+    "gbif": "voltou com 4474 registros contra 13223 na base (resposta parcial)"
   },
   "sourcesOk": [
     "inat",
-    "gbif",
+    "sibbr",
     "splink"
   ],
   "sourcesFailed": [
-    "sibbr"
+    "gbif"
   ],
   "sourcesSkipped": [],
   "diagnostico": {
@@ -43,15 +43,15 @@
       "unicos": 4292,
       "passagens": 2,
       "coletados": 4292,
-      "anteriores": 4216
+      "anteriores": 4292
     },
     "inat": {
-      "coletados": 9770,
+      "coletados": 9775,
       "anteriores": 9770
     },
-    "gbif": {
-      "coletados": 13223,
-      "anteriores": 13223
+    "sibbr": {
+      "coletados": 55,
+      "anteriores": 55
     }
   },
   "ffb": {
@@ -64,8 +64,8 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2337,
-    "novos": 1,
+    "total": 2340,
+    "novos": 3,
     "semCorrespondencia": 6,
     "changed": true,
     "corrigidos": 0,

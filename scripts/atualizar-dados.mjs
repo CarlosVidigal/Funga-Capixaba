@@ -243,11 +243,17 @@ export function normPropsSplink(p0) {
   if (!p.specificEpithet && p0.species) p.specificEpithet = String(p0.species).trim().split(/\s+/).pop();   // "species" é só o epíteto (ou o binômio)
   return p;
 }
+/* O speciesLink às vezes traz no campo do epíteto o binômio inteiro ("aspergillus niger"): sem esta limpeza o nome saía "Aspergillus aspergillus niger". */
+export function epitetoLimpo(genero, epiteto) {
+  const w = String(epiteto || '').trim().split(/\s+/).filter(Boolean);
+  if (w.length && genero && w[0].toLowerCase() === String(genero).toLowerCase()) w.shift();
+  return w[0] || '';
+}
 export function slimSplink(f) {
   const p = normPropsSplink(f.properties || {}), c = f.geometry?.coordinates;
   const lat = num(p.decimalLatitude) ?? (c ? +c[1] : null);
   const lng = num(p.decimalLongitude) ?? (c ? +c[0] : null);
-  const gen = String(p.genus || '').trim(), ep = String(p.specificEpithet || '').trim();
+  const gen = String(p.genus || '').trim(), ep = epitetoLimpo(gen, p.specificEpithet);
   let sci = '', rank = '';
   if (gen && ep) { sci = `${gen} ${ep}`; rank = 'species'; }
   else if (gen) { sci = gen; rank = 'genus'; }
@@ -544,7 +550,9 @@ export function alinharComOutline(final, outline, taxa = null, divergencias = nu
       if (o) novo[3] = o;
       novo[4] = cap(k);
     }
-    if (!fam[novo[4]] && sin.familias?.[novo[4]]) novo[4] = sin.familias[novo[4]];       // 3) sinônimos
+    if (!fam[novo[4]] && sin.familias?.[novo[4]]) novo[4] = sin.familias[novo[4]];
+    const fo = fam[novo[4]];                                              // a família no Outline define a ordem (ex.: Graphidaceae → Graphidales)
+    if (fo) { const [o, c, p] = fo; if (p) novo[1] = p; if (c && c !== 'Incertae sedis') novo[2] = c; if (o) novo[3] = o; }       // 3) sinônimos
     if (!ordens.has(novo[3]) && sin.ordens?.[novo[3]]) novo[3] = sin.ordens[novo[3]];
     if (!classes.has(novo[2]) && sin.classes?.[novo[2]]) novo[2] = sin.classes[novo[2]];
     const od = ordens.get(novo[3]), cl = classes.get(novo[2]);           // 2) níveis superiores

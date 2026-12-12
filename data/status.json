@@ -1,20 +1,20 @@
 {
-  "lastChecked": "2026-12-12T12:51:07.909Z",
-  "version": 16,
-  "total": 27345,
-  "added": 10,
-  "changed": 61,
-  "removed": 5,
+  "lastChecked": "2026-12-12T14:11:41.202Z",
+  "version": 17,
+  "total": 29457,
+  "added": 2161,
+  "changed": 5,
+  "removed": 49,
   "changes": {
     "inat": {
-      "added": 5,
-      "changed": 1,
+      "added": 0,
+      "changed": 0,
       "removed": 0
     },
-    "sibbr": {
-      "added": 0,
-      "changed": 55,
-      "removed": 0
+    "gbif": {
+      "added": 2156,
+      "changed": 0,
+      "removed": 44
     },
     "splink": {
       "added": 5,
@@ -23,15 +23,15 @@
     }
   },
   "failureReasons": {
-    "gbif": "voltou com 4474 registros contra 13223 na base (resposta parcial)"
+    "sibbr": "o servidor do SiBBr negou o acesso (HTTP 403) a esta execução; os registros anteriores foram mantidos"
   },
   "sourcesOk": [
     "inat",
-    "sibbr",
+    "gbif",
     "splink"
   ],
   "sourcesFailed": [
-    "gbif"
+    "sibbr"
   ],
   "sourcesSkipped": [],
   "diagnostico": {
@@ -45,13 +45,34 @@
       "coletados": 4292,
       "anteriores": 4292
     },
+    "gbif": {
+      "escolhida": "polígono",
+      "formas": [
+        {
+          "forma": "divisão administrativa (GADM)",
+          "informados": 12423,
+          "recebidos": 12423,
+          "unicos": 12423
+        },
+        {
+          "forma": "polígono",
+          "informados": 14535,
+          "recebidos": 14535,
+          "unicos": 14535
+        },
+        {
+          "forma": "texto do estado",
+          "informados": 3674,
+          "recebidos": 3674,
+          "unicos": 3674
+        }
+      ],
+      "coletados": 15335,
+      "anteriores": 13223
+    },
     "inat": {
       "coletados": 9775,
-      "anteriores": 9770
-    },
-    "sibbr": {
-      "coletados": 55,
-      "anteriores": 55
+      "anteriores": 9775
     }
   },
   "ffb": {
@@ -64,15 +85,15 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2340,
-    "novos": 3,
+    "total": 2534,
+    "novos": 196,
     "semCorrespondencia": 6,
     "changed": true,
     "corrigidos": 0,
     "auditoria": {
       "generos": 16,
       "familias": 1,
-      "ordens": 30
+      "ordens": 36
     }
   }
 }

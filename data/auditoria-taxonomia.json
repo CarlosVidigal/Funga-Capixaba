@@ -8,13 +8,13 @@
      "aspergillus"
     ],
     "Aspergillaceae": [
+     "aspergillus askiburgiensis",
+     "aspergillus austroafricanus",
+     "aspergillus baeticus",
      "aspergillus bertholletiae",
      "aspergillus brunneouniseriatus",
-     "aspergillus diversus",
-     "aspergillus flavipes",
-     "aspergillus flavus",
-     "aspergillus janus",
-     "… +3"
+     "aspergillus brunneoviolaceus",
+     "… +19"
     ]
    }
   },
@@ -162,6 +162,9 @@
    "familias": {
     "Russulaceae": [
      "russula",
+     "russula fluvialis",
+     "russula livescens",
+     "russula nauseosa",
      "russula rubropunctatissima"
     ],
     "Tricholomataceae": [
@@ -195,7 +198,8 @@
    "genero": "trechispora",
    "familias": {
     "Sistotremataceae": [
-     "trechispora"
+     "trechispora",
+     "trechispora farinacea"
     ],
     "Hydnodontaceae": [
      "trechispora thelephora"
@@ -224,6 +228,11 @@
    "ordem": "Mortierellales"
   },
   {
+   "nome": "actinomortierella ambigua",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
    "nome": "arcyria",
    "filo": "Mycetozoa",
    "ordem": "Trichiales"
@@ -235,6 +244,11 @@
   },
   {
    "nome": "cordana",
+   "filo": "Ascomycota",
+   "ordem": "Cordanales"
+  },
+  {
+   "nome": "cordana bisbyi",
    "filo": "Ascomycota",
    "ordem": "Cordanales"
   },
@@ -269,6 +283,11 @@
    "ordem": "Asparagales"
   },
   {
+   "nome": "entomortierella chlamydospora",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
+  },
+  {
    "nome": "epigaea",
    "filo": "Tracheophyta",
    "ordem": "Ericales"
@@ -282,6 +301,11 @@
    "nome": "fuligo",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
+  },
+  {
+   "nome": "linnemannia elongata",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
   },
   {
    "nome": "linnemannia sclerotiella",
@@ -334,6 +358,11 @@
    "ordem": "Trichosphaeriales"
   },
   {
+   "nome": "nigrospora zimmermanii",
+   "filo": "Ascomycota",
+   "ordem": "Trichosphaeriales"
+  },
+  {
    "nome": "physarum",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
@@ -347,6 +376,11 @@
    "nome": "physarum bethelii",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
+  },
+  {
+   "nome": "podila epicladia",
+   "filo": "Mucoromycota",
+   "ordem": "Mortierellales"
   },
   {
    "nome": "stemonitis herbatica",

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { compararPar, conferir } from '../scripts/conferir-duplicados.mjs';
+
+const gbif = { src: 'gbif', sci: 'Cladonia rangiferina', date: '2004-03-09', cty: 'Guarapari', lat: -20.6, lng: -40.5 };
+const splinkIgual = { src: 'splink', sci: 'Cladonia rangiferina', date: '2004', cty: 'GUARAPARI', lat: -20.61, lng: -40.5 };
+const splinkOutro = { src: 'splink', sci: 'Agaricus campestris', date: '1999', cty: 'Vitória', lat: -20.3, lng: -40.3 };
+
+test('par do mesmo espécime é coerente', () => {
+  const r = compararPar(gbif, splinkIgual);
+  assert.equal(r.veredito, 'coerente');
+  assert.equal(r.mesmaEspecie, true);
+});
+
+test('par com espécie, ano e lugar diferentes vai para revisão', () => {
+  const r = compararPar(gbif, splinkOutro);
+  assert.equal(r.veredito, 'revisar');
+  assert.equal(r.mesmoGenero, false);
+});
+
+test('só compara registros de fontes diferentes e mantém o de maior prioridade', () => {
+  const raw = { gbif: [{ ...gbif, id: 'a' }], splink: [{ ...splinkIgual, id: 'b' }, { ...splinkOutro, id: 'c' }] };
+  const chave = o => (o.id === 'a' || o.id === 'b' ? 'VIES:1' : o.id === 'c' ? 'VIES:2' : '');
+  const pares = conferir(raw, chave);
+  assert.equal(pares.length, 1);
+  assert.equal(pares[0].mantido.src, 'gbif');
+  assert.equal(pares[0].descartado.src, 'splink');
+});

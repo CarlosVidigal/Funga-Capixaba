@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.4.3 · 12/12/2026
+
+- Correções a partir da auditoria: o speciesLink às vezes traz o binômio inteiro no campo do epíteto, e o nome saía com o gênero repetido (“Aspergillus aspergillus niger”); a limpeza evita esses nomes duplicados. Além disso, a família do Outline passa a definir a ordem, a classe e o filo mesmo para gêneros que o Outline não lista, o que elimina famílias em duas ordens (Graphidaceae em Graphidales e Ostropales, Mycosphaerellaceae em Capnodiales e Mycosphaerellales).
+
 ## 1.4.2 · 12/12/2026
 
 - Sinonímia pelo Index Fungorum: a rotina consulta o serviço web do Index Fungorum (campo CURRENT NAME, do Species Fungorum) para saber o nome atual de cada espécie, e o gênero atual decide a família no Outline of Fungi (por exemplo, Chiodecton sanguineum → Herpothallon sanguineum → Arthoniaceae). O GBIF completa quando o Index Fungorum não tem opinião taxonômica ou está fora do ar. Na primeira execução, todos os nomes são reclassificados.

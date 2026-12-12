@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, coletarSplink, coletarGbif, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -118,4 +118,10 @@ test('GBIF: lista encerrada antes do fim é retomada', async () => {
 test('GBIF: se todas as formas falham, a fonte falha (a rotina mantém os dados antigos)', async () => {
   globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => ({}) });
   await assert.rejects(coletarGbif(), /tentadas 3 formas/);
+});
+
+test('uma fonte que trava é descartada pelo limite de tempo, sem derrubar as outras', async () => {
+  const travada = new Promise(() => {});
+  await assert.rejects(comTempo('fonte-lenta', travada, 30), /passou do limite/);
+  assert.equal(await comTempo('fonte-rapida', Promise.resolve(42), 1000), 42);
 });

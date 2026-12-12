@@ -1,0 +1,34 @@
+name: Atualizar Outline of Fungi
+
+# Roda só quando você pedir (Actions > Atualizar Outline of Fungi > Run workflow): baixa a página do Outline,
+# regenera data/outline-fungi.json e data/outline-taxa.json e salva se algo mudou. A classificação da base
+# (data/taxonomia.json) passa a seguir o novo Outline na próxima execução da rotina semanal.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-base
+  cancel-in-progress: false
+
+jobs:
+  outline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Importar o Outline of Fungi
+        run: node scripts/importar-outline.mjs
+      - name: Salvar alterações
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/outline-fungi.json data/outline-taxa.json
+          if git diff --staged --quiet; then echo "Outline sem mudanças."; exit 0; fi
+          git commit -m "chore(data): atualização do Outline of Fungi"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

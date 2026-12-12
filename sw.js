@@ -3,7 +3,7 @@
    - Bibliotecas (Leaflet, Chart.js etc., cdnjs): cópia guardada primeiro, rede só quando falta.
    - Mapas, fotos e APIs de terceiros não são guardados.
    A VERSAO precisa ser igual à do painel (o teste tests/estrutura.test.mjs confere), para renovar o cache a cada versão. */
-const VERSAO = '1.2.2';
+const VERSAO = '1.2.3';
 const CACHE = `funga-capixaba-${VERSAO}`;
 const BASICO = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 

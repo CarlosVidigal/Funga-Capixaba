@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.2.1 · 11/12/2026
+
+- Verificação automática no GitHub: o fluxo “Verificar” passa a chamar o Node direto (node --test), sem depender do package.json.
+
 ## 1.2.0 · 11/12/2026
 
 - Aplicativo instalável (PWA): manifesto, ícone e service worker; o painel abre mais rápido e funciona sem conexão com a última versão visitada.

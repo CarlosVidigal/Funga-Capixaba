@@ -274,7 +274,6 @@
    "genero": "puccinia",
    "familias": {
     "Pucciniaceae": [
-     "puccinia",
      "puccinia hydrocotyles",
      "puccinia malvacearum",
      "puccinia paidii"
@@ -391,32 +390,12 @@
    "ordem": "Mortierellales"
   },
   {
-   "nome": "cordana",
-   "filo": "Ascomycota",
-   "ordem": "Cordanales"
-  },
-  {
    "nome": "cordana terrestris",
    "filo": "Ascomycota",
    "ordem": "Cordanales"
   },
   {
    "nome": "craterium roseum",
-   "filo": "Mycetozoa",
-   "ordem": "Physarales"
-  },
-  {
-   "nome": "diderma effusum",
-   "filo": "Mycetozoa",
-   "ordem": "Physarales"
-  },
-  {
-   "nome": "didymium iridis",
-   "filo": "Mycetozoa",
-   "ordem": "Physarales"
-  },
-  {
-   "nome": "didymium squamulosum",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
   },
@@ -486,24 +465,9 @@
    "ordem": "Physarales"
   },
   {
-   "nome": "physarum album",
-   "filo": "Mycetozoa",
-   "ordem": "Physarales"
-  },
-  {
-   "nome": "physarum bethelii",
-   "filo": "Mycetozoa",
-   "ordem": "Physarales"
-  },
-  {
    "nome": "physarum viride",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
-  },
-  {
-   "nome": "stemonitis herbatica",
-   "filo": "Mycetozoa",
-   "ordem": "Stemonitidales"
   },
   {
    "nome": "trichosphaeria saccahri",

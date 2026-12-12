@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -154,4 +154,23 @@ test('correções por família aplicam-se a todos os taxa da família', () => {
   assert.equal(n, 2);
   assert.equal(final['mortierella b'][1], 'Mortierellomycota');
   assert.equal(final['outro taxon'][1], 'Ascomycota');
+});
+
+test('o Outline of Fungi manda em filo e classe quando a ordem consta nele', () => {
+  const outline = { fungi: { Mortierellomycota: { Mortierellomycetes: ['Mortierellales'] }, Kickxellomycota: { Harpellomycetes: ['Harpellales'] }, Ascomycota: { 'Incertae sedis': ['Thelocarpales'] } } };
+  const final = {
+    'mortierella a': ['Fungi', 'Mucoromycota', 'Mortierellomycetes', 'Mortierellales', 'Mortierellaceae'],
+    'classe sem ordem': ['Fungi', 'Mucoromycota', 'Harpellomycetes', '', ''],
+    'ordem fora do outline': ['Fungi', 'Ascomycota', 'Sordariomycetes', 'Batistiales', 'Batistiaceae'],
+    'incertae sedis': ['Fungi', 'Basidiomycota', 'ClasseGBIF', 'Thelocarpales', 'X'],
+    'planta': ['Plantae', 'Tracheophyta', 'Magnoliopsida', 'Mortierellales', 'Y']
+  };
+  const n = alinharComOutline(final, outline);
+  assert.equal(n, 3);
+  assert.equal(final['mortierella a'][1], 'Mortierellomycota');
+  assert.equal(final['classe sem ordem'][1], 'Kickxellomycota');
+  assert.equal(final['ordem fora do outline'][1], 'Ascomycota');           // ausente do Outline: fica como o GBIF trouxe
+  assert.equal(final['incertae sedis'][1], 'Ascomycota');
+  assert.equal(final['incertae sedis'][2], 'ClasseGBIF');                 // classe "Incertae sedis" não sobrescreve
+  assert.equal(final['planta'][1], 'Tracheophyta');                       // só Fungi
 });

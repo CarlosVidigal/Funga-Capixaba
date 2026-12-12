@@ -2,6 +2,18 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.4.2 · 12/12/2026
+
+- Sinonímia pelo Index Fungorum: a rotina consulta o serviço web do Index Fungorum (campo CURRENT NAME, do Species Fungorum) para saber o nome atual de cada espécie, e o gênero atual decide a família no Outline of Fungi (por exemplo, Chiodecton sanguineum → Herpothallon sanguineum → Arthoniaceae). O GBIF completa quando o Index Fungorum não tem opinião taxonômica ou está fora do ar. Na primeira execução, todos os nomes são reclassificados.
+
+## 1.4.1 · 12/12/2026
+
+- Sinonímia: quando o GBIF trata o nome como sinônimo (por exemplo, Chiodecton sanguineum = Herpothallon sanguineum), o gênero atual do nome aceito decide a família no Outline of Fungi, e não o gênero do nome antigo; a rotina guarda o nome aceito em taxonomia.json (campo “aceitos”) e reclassifica todos os nomes uma vez, na primeira execução.
+
+## 1.4.0 · 12/12/2026
+
+- Classificação: filo, classe, ordem e família passam a seguir o Outline of Fungi completo (site outlineoffungi.org, consulta em 12/12/2026), com 19 filos, 83 classes, 320 ordens, 1.220 famílias e 10.691 gêneros. O gênero do nome define a família, a ordem, a classe e o filo, e os sinônimos do Outline viram o nome aceito (por exemplo, Lobariaceae = Peltigeraceae, Wiesneriomycetales = Tubeufiales, Candelariomycetes = Lichinomycetes). Novo script scripts/importar-outline.mjs para atualizar os arquivos do Outline a partir da página. A auditoria passa a listar os nomes cuja família mudou em relação ao GBIF.
+
 ## 1.3.2 · 12/12/2026
 
 - Classificação: filo, classe e ordem passam a seguir o Outline of Fungi (Wijayawardene et al. 2022) de forma automática; quando a ordem ou a classe consta no Outline, vale a classificação dele, mesmo que o GBIF discorde (por exemplo, Mortierellales em Mortierellomycota, e não em Mucoromycota). Famílias e ordens ausentes do Outline continuam vindo do GBIF e aparecem na auditoria; as correções manuais valem por cima de tudo.

@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.2.4 · 12/12/2026
+
+- speciesLink: os registros chegavam sem data, coletor, epíteto da espécie e número de catálogo, porque a API usa nomes de campo em minúsculas (collector, species, yearcollected, catalognumber); a rotina passa a lê-los, e o log mostra os campos recebidos. A forma por polígono do GBIF (um retângulo que inclui trechos de MG, BA e RJ) só é usada quando as outras formas vêm muito incompletas. Na primeira execução, os registros do speciesLink aparecem como novos/removidos porque seus identificadores mudam.
+
 ## 1.2.3 · 12/12/2026
 
 - Rotina semanal: o GBIF passa a consultar as três formas de recorte ao mesmo tempo (antes uma depois da outra, o que estourou o limite de 30 minutos do GitHub), cada fonte tem limite de 22 minutos (se travar, conta como falha e as outras ainda são salvas), o log mostra o tempo de cada fonte e o limite do fluxo subiu para 45 minutos.

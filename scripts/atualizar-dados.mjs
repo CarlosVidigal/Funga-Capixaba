@@ -193,8 +193,22 @@ function linkSplink(p) {
   return 'https://specieslink.net/search/';   // sem coleção ou número de catálogo: abre apenas a busca
 }
 /* speciesLink API v1.0: GeoJSON; os campos ficam em feature.properties, em camelCase (DwC) */
+/* A API do speciesLink devolve os campos em minúsculas e com alguns nomes próprios (collector, species = epíteto); os registros
+   chegavam sem data, coletor, epíteto e número de catálogo. Esta função acrescenta os nomes Darwin Core usados abaixo. */
+const ALIAS_SPLINK = { catalognumber: 'catalogNumber', institutioncode: 'institutionCode', collectioncode: 'collectionCode', specificepithet: 'specificEpithet',
+  scientificname: 'scientificName', yearcollected: 'yearCollected', monthcollected: 'monthCollected', daycollected: 'dayCollected', recordedby: 'recordedBy',
+  stateprovince: 'stateProvince', decimallatitude: 'decimalLatitude', decimallongitude: 'decimalLongitude', minimumelevationinmeters: 'minimumElevationInMeters',
+  coordinateprecision: 'coordinatePrecision' };
+export function normPropsSplink(p0) {
+  const p = { ...p0 };
+  for (const [k, v] of Object.entries(p0)) { const a = ALIAS_SPLINK[k.toLowerCase()]; if (a && (p[a] === undefined || p[a] === null || p[a] === '')) p[a] = v; }
+  if (!p.recordedBy) p.recordedBy = p0.collector ?? p0.Collector ?? '';
+  if (!p.stateProvince && p0.state) p.stateProvince = p0.state;
+  if (!p.specificEpithet && p0.species) p.specificEpithet = String(p0.species).trim().split(/\s+/).pop();   // "species" é só o epíteto (ou o binômio)
+  return p;
+}
 export function slimSplink(f) {
-  const p = f.properties || {}, c = f.geometry?.coordinates;
+  const p = normPropsSplink(f.properties || {}), c = f.geometry?.coordinates;
   const lat = num(p.decimalLatitude) ?? (c ? +c[1] : null);
   const lng = num(p.decimalLongitude) ?? (c ? +c[0] : null);
   const gen = String(p.genus || '').trim(), ep = String(p.specificEpithet || '').trim();
@@ -269,12 +283,19 @@ export async function coletarGbif() {
     const m = new Map();
     try { return { nome, m, r: await gbifPaginas(qs, m) }; } catch (e) { return { nome, erro: e }; }
   }));
+  const candidatas = [];
   for (const { nome, m, r, erro } of rodadas) {
     if (erro) { ultimo = erro; tentativas.push({ forma: nome, erro: String(erro.message || erro) }); console.log(`::warning::gbif: a forma "${nome}" falhou: ${erro.message || erro}`); continue; }
     tentativas.push({ forma: nome, informados: r.informados, recebidos: r.recebidos, unicos: m.size });
     console.log(`gbif: ${nome}: ${m.size} registros únicos (${r.informados ?? '?'} informados pela API).`);
-    if (!melhor || m.size > melhor.mapa.size) melhor = { mapa: m, nome };
+    candidatas.push({ mapa: m, nome });
   }
+  /* O polígono é um retângulo em volta do estado e traz também pedaços de MG, BA e RJ (o painel os descarta, mas inflam a base).
+     Por isso só vale quando as formas por divisão administrativa e por texto do estado trouxeram menos de 60% dele (resposta parcial). */
+  const poligono = candidatas.find(c => c.nome === 'polígono');
+  const proprias = candidatas.filter(c => c.nome !== 'polígono').sort((x, y) => y.mapa.size - x.mapa.size);
+  melhor = proprias[0] || poligono || null;
+  if (melhor && poligono && melhor !== poligono && melhor.mapa.size < poligono.mapa.size * 0.6) melhor = poligono;
   if (!melhor) throw new Error((ultimo?.message || 'falha') + ' (tentadas 3 formas de consulta)');
   DIAG.gbif = { escolhida: melhor.nome, formas: tentativas };
   try { await gbifPaginas('country=BR&hasCoordinate=false&' + ST_ES, melhor.mapa); } catch { /* registros sem coordenadas: opcional */ }
@@ -327,6 +348,7 @@ export async function coletarSplink() {
       if (j.error || j.detail) throw new Error(`speciesLink: ${j.error || j.detail}`);
       if (total === null) total = j.numberMatched ?? null;
       const feats = j.features || [];
+      if (passe === 1 && off === 0 && feats[0]) console.log(`splink: campos recebidos: ${Object.keys(feats[0].properties || {}).join(', ')}`);
       for (const f of feats) {
         recebidos++;
         const r = slimSplink(f), h = hash(JSON.stringify(f.properties || {}));

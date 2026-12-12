@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, coletarSplink, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, coletarSplink, coletarGbif, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -84,4 +84,38 @@ test('auditoria acusa gênero com duas famílias e ordem fora do filo', () => {
   const a = auditarTaxonomia(final, outline);
   assert.equal(a.generosComMaisDeUmaFamilia.length, 1);
   assert.equal(a.ordensForaDoOutline.length, 1);
+});
+
+/* servidor GBIF simulado: cada forma de consulta tem seu próprio conjunto de registros */
+function gbifFalso(conjuntos, { encerraCedo = false } = {}) {
+  let primeiraVez = true;
+  return async url => {
+    const u = new URL(url), qs = u.search;
+    if (u.searchParams.get('datasetKey')) return respostaOk({ results: [] });
+    const forma = qs.includes('gadmGid') ? 'gadm' : qs.includes('geometry') ? 'poligono' : qs.includes('hasCoordinate=false') ? 'semcoord' : 'texto';
+    const todos = conjuntos[forma] || [];
+    const off = +u.searchParams.get('offset'), lim = +u.searchParams.get('limit');
+    let res = todos.slice(off, off + lim), fim = off + lim >= todos.length;
+    if (encerraCedo && forma === 'poligono' && off === 600 && primeiraVez) { primeiraVez = false; res = []; fim = true; }   // lista encerrada antes do fim
+    return respostaOk({ count: todos.length, endOfRecords: fim, results: res });
+  };
+}
+const ocorrencia = i => ({ key: i, species: 'Agaricus campestris', stateProvince: 'Espírito Santo', decimalLatitude: -20.1, decimalLongitude: -40.5, eventDate: '2020-05-01' });
+const ocorrencias = n => Array.from({ length: n }, (_, i) => ocorrencia(i + 1));
+
+test('GBIF: uma forma de consulta que devolve só uma parte não reduz a base', async () => {
+  globalThis.fetch = gbifFalso({ gadm: ocorrencias(4474), poligono: ocorrencias(13223), texto: ocorrencias(12000) });
+  const r = await coletarGbif();
+  assert.equal(r.length, 13223);
+});
+
+test('GBIF: lista encerrada antes do fim é retomada', async () => {
+  globalThis.fetch = gbifFalso({ gadm: ocorrencias(900), poligono: ocorrencias(1500), texto: ocorrencias(900) }, { encerraCedo: true });
+  const r = await coletarGbif();
+  assert.equal(r.length, 1500);
+});
+
+test('GBIF: se todas as formas falham, a fonte falha (a rotina mantém os dados antigos)', async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => ({}) });
+  await assert.rejects(coletarGbif(), /tentadas 3 formas/);
 });

@@ -1,1 +1,87 @@
+/* Testes da rotina de coleta (npm test). Não acessam a internet: a API é simulada. */
+process.env.FUNGA_SEM_PAUSA = '1';
+process.env.SPLINK_API_KEY = 'chave-de-teste';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { catKey, slimSplink, coletarSplink, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
+/* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
+const registro = i => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [-40.5, -20.1] },
+  properties: { catalogNumber: `VIES ${100000 + i}`, institutionCode: '', collectionCode: 'VIES', genus: 'Agaricus', specificEpithet: `sp${i}`, county: 'Vitória', yearCollected: 2001 } });
+const base = n => Array.from({ length: n }, (_, i) => registro(i));
+const respostaOk = j => ({ ok: true, status: 200, json: async () => j });
+
+test('catKey: o mesmo espécime tem a mesma chave em formatos diferentes', () => {
+  assert.equal(catKey('VIES', 'VIES 9902240'), 'VIES:9902240');
+  assert.equal(catKey('UFES', 'VIES-0009902240'), 'VIES:9902240');
+  assert.equal(catKey('', 'SAMES 16620'), 'CEUNES:16620');
+  assert.equal(catKey('VIES', 'VIESFUNGI 123'), 'VIES:123');
+  assert.equal(catKey('RB', '00012345'), 'RB:12345');
+  assert.equal(catKey('', '12345'), '');         // sem instituição não dá para montar a chave
+  assert.equal(catKey('VIES', ''), '');
+});
+
+test('normInst unifica códigos antigos', () => {
+  assert.equal(normInst('sames'), 'CEUNES');
+  assert.equal(normInst('UFES'), 'VIES');
+  assert.equal(normInst('SRVD'), 'CVRD');
+});
+
+test('speciesLink: a instituição sai do prefixo do número de catálogo', () => {
+  const r = slimSplink(registro(1));
+  assert.equal(r.inst, 'VIES');
+  assert.equal(r.cat, 'VIES:100001');
+  assert.equal(r.src, 'splink');
+});
+
+test('speciesLink: uma só página completa traz todos os registros', async () => {
+  const todos = base(4292);
+  globalThis.fetch = async () => respostaOk({ numberMatched: todos.length, features: todos });
+  const r = await coletarSplink();
+  assert.equal(r.length, 4292);
+});
+
+test('speciesLink: API que limita a página e repete registros não faz a base encolher', async () => {
+  const todos = base(4292), sorteio = rng(7);
+  /* pior caso observado em produção: ordem diferente a cada pedido, páginas de 1.000 e registros repetidos */
+  globalThis.fetch = async url => {
+    const off = +new URL(url).searchParams.get('offset');
+    const emb = [...todos].sort(() => sorteio() - 0.5);
+    return respostaOk({ numberMatched: todos.length, features: emb.slice(off, off + 1000) });
+  };
+  const r = await coletarSplink();
+  assert.ok(r.length >= 4292 * 0.98, `só ${r.length} de 4292`);
+});
+
+test('speciesLink: erro da API interrompe a fonte (a rotina mantém os dados antigos)', async () => {
+  globalThis.fetch = async () => respostaOk({ error: 'chave inválida' });
+  await assert.rejects(coletarSplink(), /chave inválida/);
+});
+
+test('speciesLink: registros diferentes com o mesmo id são mantidos', async () => {
+  const a = registro(1), b = registro(1); b.properties.locality = 'outro lugar';
+  globalThis.fetch = async () => respostaOk({ numberMatched: 2, features: [a, b] });
+  const r = await coletarSplink();
+  assert.equal(r.length, 2);
+});
+
+test('correções manuais da taxonomia são aplicadas por nome e por gênero', () => {
+  const final = { 'abortiporus biennis': ['Fungi', 'Basidiomycota', 'Agaricomycetes', 'Polyporales', 'Podoscyphaceae'], 'abortiporus': ['Fungi', 'Basidiomycota', 'Agaricomycetes', 'Polyporales', 'Podoscyphaceae'], 'x y': [] };
+  const n = aplicarCorrecoes(final, { generos: { abortiporus: { family: 'Meruliaceae' } }, correcoes: { 'x y': { family: 'Teste' } } });
+  assert.equal(n, 3);
+  assert.equal(final['abortiporus biennis'][4], 'Meruliaceae');
+  assert.equal(final['x y'][4], 'Teste');
+});
+
+test('auditoria acusa gênero com duas famílias e ordem fora do filo', () => {
+  const outline = { fungi: { Basidiomycota: { Agaricomycetes: ['Polyporales', 'Agaricales'] } } };
+  const final = {
+    'polyporus a': ['Fungi', 'Basidiomycota', 'Agaricomycetes', 'Polyporales', 'Polyporaceae'],
+    'polyporus b': ['Fungi', 'Basidiomycota', 'Agaricomycetes', 'Polyporales', 'Laetiporaceae'],
+    'z z': ['Fungi', 'Ascomycota', 'Sordariomycetes', 'Polyporales', 'Outra']
+  };
+  const a = auditarTaxonomia(final, outline);
+  assert.equal(a.generosComMaisDeUmaFamilia.length, 1);
+  assert.equal(a.ordensForaDoOutline.length, 1);
+});

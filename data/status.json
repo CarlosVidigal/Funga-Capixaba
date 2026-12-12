@@ -1,14 +1,14 @@
 {
-  "lastChecked": "2026-12-12T17:35:18.146Z",
+  "lastChecked": "2026-12-12T22:45:13.011Z",
   "version": 20,
   "total": 27291,
   "added": 0,
-  "changed": 12,
+  "changed": 0,
   "removed": 0,
   "changes": {
     "inat": {
       "added": 0,
-      "changed": 12,
+      "changed": 0,
       "removed": 0
     },
     "gbif": {
@@ -82,14 +82,15 @@
   "taxonomia": {
     "ok": true,
     "total": 2424,
-    "novos": 0,
-    "semCorrespondencia": 8,
+    "novos": 2424,
+    "semCorrespondencia": 7,
     "changed": true,
-    "corrigidos": 22,
+    "alinhados": 345,
+    "corrigidos": 1,
     "auditoria": {
-      "generos": 24,
-      "familias": 0,
-      "ordens": 13
+      "generos": 0,
+      "familias": 3,
+      "ordens": 9
     }
   }
 }

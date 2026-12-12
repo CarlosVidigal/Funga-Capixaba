@@ -454,7 +454,7 @@ async function resolverLinhagem(nome) {
   return matchOk(j) ? camposLinhagem(j) : [];
 }
 const CAMPOS_TAX = ['kingdom', 'phylum', 'class', 'order', 'family'];
-/* aplica data/taxonomia-correcoes.json: { "correcoes": { "nome completo": {family:"..."} }, "generos": { "gênero": {family:"..."} } } */
+/* aplica data/taxonomia-correcoes.json: { "correcoes": { "nome completo": {family:"..."} }, "generos": { "gênero": {...} }, "familias": { "Família": {order:"..."} } } (ordem de aplicação: nomes, gêneros, famílias) */
 export function aplicarCorrecoes(final, corr) {
   let n = 0;
   const aplica = (k, c) => {
@@ -465,6 +465,7 @@ export function aplicarCorrecoes(final, corr) {
   };
   for (const [k, c] of Object.entries(corr.correcoes || {})) if (k in final) aplica(k, c);
   for (const [g, c] of Object.entries(corr.generos || {})) for (const k of Object.keys(final)) if (k.split(' ')[0] === g) aplica(k, c);
+  for (const [f, c] of Object.entries(corr.familias || {})) for (const k of Object.keys(final)) if (final[k]?.[4] === f) aplica(k, c);   // todos os taxa de uma família
   return n;
 }
 /* aponta incoerências para conferência humana (não altera nada): gêneros com mais de uma família, famílias com mais de uma

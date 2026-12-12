@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, resolverLinhagem, lerIndexFungorum, nomeAtualIndexFungorum, consultarIndexFungorum, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, normPropsSplink, epitetoLimpo, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, resolverLinhagem, lerIndexFungorum, nomeAtualIndexFungorum, consultarIndexFungorum, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -246,4 +246,20 @@ test('Index Fungorum: a consulta usa o serviço e ignora nomes que não são bin
   assert.equal(await consultarIndexFungorum('lentinus aff. crinitus'), '');
   assert.equal(await consultarIndexFungorum('chiodecton'), '');
   assert.equal(chamadas, 1);
+});
+
+test('speciesLink: epíteto que já traz o binômio não repete o gênero', () => {
+  assert.equal(epitetoLimpo('Aspergillus', 'aspergillus niger'), 'niger');
+  assert.equal(epitetoLimpo('Aspergillus', 'niger'), 'niger');
+  assert.equal(epitetoLimpo('Cladonia', ''), '');
+  const r = slimSplink({ geometry: { coordinates: [-40.5, -20.1] }, properties: { genus: 'Aspergillus', specificepithet: 'aspergillus niger', catalognumber: 'VIES 5' } });
+  assert.equal(r.sci, 'Aspergillus niger');
+});
+
+test('Outline: a família define a ordem, mesmo para gêneros que o Outline não lista', () => {
+  const outline = { fungi: { Ascomycota: { Lecanoromycetes: ['Graphidales', 'Ostropales'] } } };
+  const taxa = { generos: {}, familias: { Graphidaceae: ['Graphidales', 'Lecanoromycetes', 'Ascomycota'] }, sinonimos: {} };
+  const final = { 'genero desconhecido x': ['Fungi', 'Ascomycota', 'Lecanoromycetes', 'Ostropales', 'Graphidaceae'] };
+  alinharComOutline(final, outline, taxa, []);
+  assert.equal(final['genero desconhecido x'][3], 'Graphidales');
 });

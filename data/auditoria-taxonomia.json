@@ -2,19 +2,40 @@
  "note": "Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.",
  "generosComMaisDeUmaFamilia": [
   {
+   "genero": "amauroderma",
+   "familias": {
+    "Polyporaceae": [
+     "amauroderma",
+     "amauroderma camerarium",
+     "amauroderma praetervisum",
+     "amauroderma schomburgkii",
+     "amauroderma sprucei"
+    ],
+    "Ganodermataceae": [
+     "amauroderma intermedium"
+    ]
+   }
+  },
+  {
    "genero": "aspergillus",
    "familias": {
     "Trichocomaceae": [
-     "aspergillus"
+     "aspergillus",
+     "aspergillus aspergillus aculeatus",
+     "aspergillus aspergillus awamori",
+     "aspergillus aspergillus flavus",
+     "aspergillus aspergillus foetidus",
+     "aspergillus aspergillus japonicus",
+     "… +1"
     ],
     "Aspergillaceae": [
-     "aspergillus askiburgiensis",
-     "aspergillus austroafricanus",
-     "aspergillus baeticus",
      "aspergillus bertholletiae",
      "aspergillus brunneouniseriatus",
-     "aspergillus brunneoviolaceus",
-     "… +19"
+     "aspergillus diversus",
+     "aspergillus flavipes",
+     "aspergillus flavus",
+     "aspergillus janus",
+     "… +3"
     ]
    }
   },
@@ -33,6 +54,42 @@
    }
   },
   {
+   "genero": "chiodecton",
+   "familias": {
+    "Roccellaceae": [
+     "chiodecton"
+    ],
+    "Arthoniaceae": [
+     "chiodecton sanguineum"
+    ]
+   }
+  },
+  {
+   "genero": "clavaria",
+   "familias": {
+    "Clavariaceae": [
+     "clavaria",
+     "clavaria falcata",
+     "clavaria schaefferi"
+    ],
+    "Gomphaceae": [
+     "clavaria aurea"
+    ]
+   }
+  },
+  {
+   "genero": "coprinus",
+   "familias": {
+    "Agaricaceae": [
+     "coprinus",
+     "coprinus comatus"
+    ],
+    "Psathyrellaceae": [
+     "coprinus micaceus"
+    ]
+   }
+  },
+  {
    "genero": "coriolopsis",
    "familias": {
     "Polyporaceae": [
@@ -41,17 +98,6 @@
     ],
     "Cerrenaceae": [
      "coriolopsis caperata"
-    ]
-   }
-  },
-  {
-   "genero": "cyphellostereum",
-   "familias": {
-    "Hygrophoraceae": [
-     "cyphellostereum"
-    ],
-    "Rickenellaceae": [
-     "cyphellostereum pusiolum"
     ]
    }
   },
@@ -83,10 +129,27 @@
    "familias": {
     "Polyporaceae": [
      "hexagonia",
-     "hexagonia papyracea"
+     "hexagonia papyracea",
+     "hexagonia tenuis",
+     "hexagonia variegata"
     ],
     "Cerrenaceae": [
+     "hexagonia hidnoides",
      "hexagonia hydnoides"
+    ]
+   }
+  },
+  {
+   "genero": "irpex",
+   "familias": {
+    "Irpicaceae": [
+     "irpex",
+     "irpex latemarginatus",
+     "irpex rosettiformis",
+     "irpex rossetiformis"
+    ],
+    "Hyphodontiaceae": [
+     "irpex ambigua"
     ]
    }
   },
@@ -96,12 +159,34 @@
     "Lecanoraceae": [
      "lecanora",
      "lecanora coronulans",
+     "lecanora helva",
      "lecanora hybocarpa",
      "lecanora oreinoides",
-     "lecanora subimmersa"
+     "lecanora pseudistera",
+     "… +1"
+    ],
+    "Megasporaceae": [
+     "lecanora submersa"
     ],
     "Pertusariaceae": [
      "lecanora thysanophora"
+    ]
+   }
+  },
+  {
+   "genero": "lentinus",
+   "familias": {
+    "Polyporaceae": [
+     "lentinus",
+     "lentinus aff. crinitus",
+     "lentinus berteroi",
+     "lentinus brumalis",
+     "lentinus concavus",
+     "lentinus crinitus",
+     "… +8"
+    ],
+    "Panaceae": [
+     "lentinus similis"
     ]
    }
   },
@@ -120,11 +205,24 @@
    }
   },
   {
+   "genero": "mycosphaerella",
+   "familias": {
+    "Mycosphaerellaceae": [
+     "mycosphaerella",
+     "mycosphaerella sordidula"
+    ],
+    "Teratosphaeriaceae": [
+     "mycosphaerella molleriana"
+    ]
+   }
+  },
+  {
    "genero": "panus",
    "familias": {
     "Panaceae": [
      "panus",
      "panus capelariae",
+     "panus neostrigosus",
      "panus strigellus"
     ],
     "Polyporaceae": [
@@ -137,6 +235,7 @@
    "familias": {
     "Phallaceae": [
      "phallus",
+     "phallus callichrous",
      "phallus indusiatus",
      "phallus purpurascens"
     ],
@@ -152,8 +251,48 @@
      "polyporus"
     ],
     "Polyporaceae": [
+     "polyporus brumalis",
      "polyporus leprieurii",
      "polyporus sapurema"
+    ]
+   }
+  },
+  {
+   "genero": "porina",
+   "familias": {
+    "Pertusariaceae": [
+     "porina",
+     "porina desquamescens",
+     "porina tetracerae"
+    ],
+    "Porinaceae": [
+     "porina mastoidea"
+    ]
+   }
+  },
+  {
+   "genero": "puccinia",
+   "familias": {
+    "Pucciniaceae": [
+     "puccinia",
+     "puccinia hydrocotyles",
+     "puccinia malvacearum",
+     "puccinia paidii"
+    ],
+    "Sphaerophragmiaceae": [
+     "puccinia psidii"
+    ]
+   }
+  },
+  {
+   "genero": "ramaria",
+   "familias": {
+    "Gomphaceae": [
+     "ramaria",
+     "ramaria reticulata"
+    ],
+    "Hydnaceae": [
+     "ramaria cinerea"
     ]
    }
   },
@@ -162,12 +301,10 @@
    "familias": {
     "Russulaceae": [
      "russula",
-     "russula fluvialis",
-     "russula livescens",
-     "russula nauseosa",
      "russula rubropunctatissima"
     ],
     "Tricholomataceae": [
+     "russula puigarii",
      "russula puiggarii"
     ]
    }
@@ -195,11 +332,27 @@
    }
   },
   {
+   "genero": "trametes",
+   "familias": {
+    "Polyporaceae": [
+     "trametes",
+     "trametes cinnabarina",
+     "trametes coccinea",
+     "trametes conchifer",
+     "trametes cubensis",
+     "trametes elegans",
+     "… +15"
+    ],
+    "Cerrenaceae": [
+     "trametes hydnoides"
+    ]
+   }
+  },
+  {
    "genero": "trechispora",
    "familias": {
     "Sistotremataceae": [
-     "trechispora",
-     "trechispora farinacea"
+     "trechispora"
     ],
     "Hydnodontaceae": [
      "trechispora thelephora"
@@ -228,11 +381,6 @@
    "ordem": "Mortierellales"
   },
   {
-   "nome": "actinomortierella ambigua",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
    "nome": "arcyria",
    "filo": "Mycetozoa",
    "ordem": "Trichiales"
@@ -248,17 +396,12 @@
    "ordem": "Cordanales"
   },
   {
-   "nome": "cordana bisbyi",
-   "filo": "Ascomycota",
-   "ordem": "Cordanales"
-  },
-  {
    "nome": "cordana terrestris",
    "filo": "Ascomycota",
    "ordem": "Cordanales"
   },
   {
-   "nome": "craterium",
+   "nome": "craterium roseum",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
   },
@@ -278,34 +421,19 @@
    "ordem": "Physarales"
   },
   {
-   "nome": "diplodium",
-   "filo": "Tracheophyta",
-   "ordem": "Asparagales"
-  },
-  {
-   "nome": "entomortierella chlamydospora",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
-  },
-  {
    "nome": "epigaea",
    "filo": "Tracheophyta",
    "ordem": "Ericales"
   },
   {
-   "nome": "flabellopora",
+   "nome": "flabellopora obovata",
    "filo": "Bryozoa",
    "ordem": "Cheilostomatida"
   },
   {
-   "nome": "fuligo",
+   "nome": "fuligo septica",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
-  },
-  {
-   "nome": "linnemannia elongata",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
   },
   {
    "nome": "linnemannia sclerotiella",
@@ -313,14 +441,9 @@
    "ordem": "Mortierellales"
   },
   {
-   "nome": "lycogala",
+   "nome": "lycogala epidendrum",
    "filo": "Mycetozoa",
    "ordem": "Cribrariales"
-  },
-  {
-   "nome": "modicella",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
   },
   {
    "nome": "modicella reniformis",
@@ -358,11 +481,6 @@
    "ordem": "Trichosphaeriales"
   },
   {
-   "nome": "nigrospora zimmermanii",
-   "filo": "Ascomycota",
-   "ordem": "Trichosphaeriales"
-  },
-  {
    "nome": "physarum",
    "filo": "Mycetozoa",
    "ordem": "Physarales"
@@ -378,9 +496,9 @@
    "ordem": "Physarales"
   },
   {
-   "nome": "podila epicladia",
-   "filo": "Mucoromycota",
-   "ordem": "Mortierellales"
+   "nome": "physarum viride",
+   "filo": "Mycetozoa",
+   "ordem": "Physarales"
   },
   {
    "nome": "stemonitis herbatica",
@@ -388,7 +506,7 @@
    "ordem": "Stemonitidales"
   },
   {
-   "nome": "trichosphaeria",
+   "nome": "trichosphaeria saccahri",
    "filo": "Ascomycota",
    "ordem": "Trichosphaeriales"
   },

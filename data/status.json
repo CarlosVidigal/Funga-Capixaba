@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-12-12T14:11:41.202Z",
-  "version": 17,
-  "total": 29457,
-  "added": 2161,
-  "changed": 5,
-  "removed": 49,
+  "lastChecked": "2026-12-12T14:44:26.105Z",
+  "version": 18,
+  "total": 27346,
+  "added": 4320,
+  "changed": 17,
+  "removed": 6431,
   "changes": {
     "inat": {
-      "added": 0,
+      "added": 1,
       "changed": 0,
       "removed": 0
     },
     "gbif": {
-      "added": 2156,
+      "added": 44,
       "changed": 0,
-      "removed": 44
+      "removed": 2156
     },
     "splink": {
-      "added": 5,
-      "changed": 5,
-      "removed": 5
+      "added": 4275,
+      "changed": 17,
+      "removed": 4275
     }
   },
   "failureReasons": {
@@ -39,14 +39,14 @@
       "informados": 4292,
       "recebidos": 8584,
       "repetidos": 4292,
-      "mesmoIdDistintos": 467,
+      "mesmoIdDistintos": 1,
       "unicos": 4292,
       "passagens": 2,
       "coletados": 4292,
       "anteriores": 4292
     },
     "gbif": {
-      "escolhida": "polígono",
+      "escolhida": "divisão administrativa (GADM)",
       "formas": [
         {
           "forma": "divisão administrativa (GADM)",
@@ -67,11 +67,11 @@
           "unicos": 3674
         }
       ],
-      "coletados": 15335,
-      "anteriores": 13223
+      "coletados": 13223,
+      "anteriores": 15335
     },
     "inat": {
-      "coletados": 9775,
+      "coletados": 9776,
       "anteriores": 9775
     }
   },
@@ -85,15 +85,15 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2534,
-    "novos": 196,
-    "semCorrespondencia": 6,
+    "total": 2442,
+    "novos": 204,
+    "semCorrespondencia": 8,
     "changed": true,
     "corrigidos": 0,
     "auditoria": {
-      "generos": 16,
+      "generos": 26,
       "familias": 1,
-      "ordens": 36
+      "ordens": 29
     }
   }
 }

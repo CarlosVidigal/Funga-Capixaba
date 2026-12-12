@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.3.0 · 12/12/2026
+
+- SiBBr removido: o servidor bloqueava as execuções do GitHub (HTTP 403), a fonte tinha só 55 registros e o erro era recorrente; a rotina deixa de consultá-lo, os registros antigos dele saem da base, e o painel, a metodologia e a citação deixam de mencioná-lo como fonte. O JABOT continua chegando pelo GBIF.
+
 ## 1.2.4 · 12/12/2026
 
 - speciesLink: os registros chegavam sem data, coletor, epíteto da espécie e número de catálogo, porque a API usa nomes de campo em minúsculas (collector, species, yearcollected, catalognumber); a rotina passa a lê-los, e o log mostra os campos recebidos. A forma por polígono do GBIF (um retângulo que inclui trechos de MG, BA e RJ) só é usada quando as outras formas vêm muito incompletas. Na primeira execução, os registros do speciesLink aparecem como novos/removidos porque seus identificadores mudam.

@@ -143,3 +143,15 @@ test('uma fonte que trava é descartada pelo limite de tempo, sem derrubar as ou
   await assert.rejects(comTempo('fonte-lenta', travada, 30), /passou do limite/);
   assert.equal(await comTempo('fonte-rapida', Promise.resolve(42), 1000), 42);
 });
+
+test('correções por família aplicam-se a todos os taxa da família', () => {
+  const final = {
+    'mortierella a': ['Fungi', 'Mucoromycota', 'Mortierellomycetes', 'Mortierellales', 'Mortierellaceae'],
+    'mortierella b': ['Fungi', 'Mucoromycota', 'Mortierellomycetes', 'Mortierellales', 'Mortierellaceae'],
+    'outro taxon': ['Fungi', 'Ascomycota', 'Sordariomycetes', 'Xylariales', 'Xylariaceae']
+  };
+  const n = aplicarCorrecoes(final, { familias: { Mortierellaceae: { phylum: 'Mortierellomycota' } } });
+  assert.equal(n, 2);
+  assert.equal(final['mortierella b'][1], 'Mortierellomycota');
+  assert.equal(final['outro taxon'][1], 'Ascomycota');
+});

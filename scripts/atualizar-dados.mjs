@@ -33,6 +33,7 @@ const TAX_PATH = path.resolve('data/taxonomia.json');
 const TAX_CORR_PATH = path.resolve('data/taxonomia-correcoes.json');   // correções manuais (não são sobrescritas pela rotina)
 const TAX_AUD_PATH = path.resolve('data/auditoria-taxonomia.json');
 const OUTLINE_PATH = path.resolve('data/outline-fungi.json');
+const OUTLINE_TAXA_PATH = path.resolve('data/outline-taxa.json');   // famílias, gêneros e sinônimos (scripts/importar-outline.mjs)
 
 const INAT_API = 'https://api.inaturalist.org/v1';
 const INAT_SLUG = 'funga-capixaba';
@@ -82,6 +83,58 @@ async function getJSON(url, tentativas = 4) {
     await sleep(2000 * (t + 1));
   }
   throw erro;
+}
+
+async function getTexto(url, tentativas = 2) {
+  let erro;
+  for (let t = 0; t < tentativas; t++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { Accept: 'application/xml,text/xml', 'User-Agent': 'funga-capixaba-atualizador (GitHub Actions)' } });
+      if (r.ok) return await r.text();
+      erro = new Error(`HTTP ${r.status}`);
+      if (r.status >= 400 && r.status < 500 && r.status !== 429) break;
+    } catch (e) { erro = e; }
+    await sleep(1500 * (t + 1));
+  }
+  throw erro;
+}
+
+/* ---- Index Fungorum (serviço web Fungus.asmx / NameSearch) ----
+   A resposta é um XML em que cada registro traz NAME OF FUNGUS, INFRASPECIFIC RANK, RECORD NUMBER, NAME STATUS e, quando há opinião
+   taxonômica (Species Fungorum), CURRENT NAME. Os espaços dos nomes das tags vêm como _x0020_. */
+const IF_URL = 'https://www.indexfungorum.org/IXFWebService/Fungus.asmx/NameSearch';
+const xmlTexto = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim();
+export function lerIndexFungorum(xml) {
+  const registros = [];
+  for (const m of String(xml).matchAll(/<IndexFungorum>([\s\S]*?)<\/IndexFungorum>/g)) {
+    const r = {};
+    for (const c of m[1].matchAll(/<([A-Za-z0-9_]+)>([\s\S]*?)<\/\1>/g)) r[c[1].replace(/_x0020_/g, ' ')] = xmlTexto(c[2]);
+    registros.push({ nome: r['NAME OF FUNGUS'] || '', rank: r['INFRASPECIFIC RANK'] || '', numero: r['RECORD NUMBER'] || '', atual: r['CURRENT NAME'] || '', atualNumero: r['CURRENT NAME RECORD NUMBER'] || '', status: r['NAME STATUS'] || '' });
+  }
+  return registros;
+}
+/* nome atual (minúsculo) de uma espécie segundo o Index Fungorum, ou '' se não há opinião taxonômica ou o nome já é o atual */
+export function nomeAtualIndexFungorum(registros, nome) {
+  const alvo = nome.toLowerCase();
+  const reg = registros.find(r => r.nome.toLowerCase() === alvo && r.rank === 'sp.');
+  if (!reg) return '';
+  let atual = reg.atual;
+  if (!atual && reg.atualNumero && reg.atualNumero !== reg.numero) atual = registros.find(r => r.numero === reg.atualNumero)?.atual || '';   // variante ortográfica: segue para o registro do nome correto
+  atual = atual.toLowerCase().trim();
+  return atual && atual !== alvo ? atual : '';
+}
+const NOME_BINOMIAL = /^[a-z-]+ [a-z-]+$/;
+let ifFalhas = 0;   // falhas seguidas do Index Fungorum: depois de muitas, a rotina deixa de consultá-lo nesta execução
+export async function consultarIndexFungorum(nome) {
+  if (!NOME_BINOMIAL.test(nome) || ifFalhas >= 15) return '';
+  try {
+    const xml = await getTexto(`${IF_URL}?SearchText=${encodeURIComponent(nome)}&AnywhereInText=false&MaxNumber=10`);
+    ifFalhas = 0;
+    return nomeAtualIndexFungorum(lerIndexFungorum(xml), nome);
+  } catch (e) {
+    if (++ifFalhas === 15) console.log(`::warning::Index Fungorum indisponível (${e.message || e}); a sinonímia desta execução usa só o GBIF.`);
+    return '';
+  }
 }
 
 /* ---------- conversão para o formato do app ---------- */
@@ -446,34 +499,65 @@ async function atualizarFfb() {
    que as bases lançam como "Fungi" mas não são, como Myxomycetes e Oomycota). */
 const camposLinhagem = j => [j.kingdom || '', j.phylum || '', j.class || '', j.order || '', j.family || ''];
 const matchOk = j => j && j.matchType && j.matchType !== 'NONE' && (j.confidence == null || j.confidence >= 90);
-async function resolverLinhagem(nome) {
+/* Para um nome que o GBIF trata como sinônimo (ex.: Chiodecton sanguineum = Herpothallon sanguineum), a classificação devolvida já é a do nome
+   aceito; guardamos também o nome aceito, porque é o GÊNERO ATUAL que decide a família no Outline of Fungi. */
+const nomeAceito = j => (j && (j.synonym || j.status === 'SYNONYM') ? String(j.species || j.genus || j.canonicalName || '').toLowerCase() : '');
+export async function resolverLinhagem(nome) {
   const base = 'https://api.gbif.org/v1/species/match?strict=false&name=' + encodeURIComponent(nome);
   let j = await getJSON(base + '&kingdom=Fungi');
-  if (matchOk(j) && j.kingdom === 'Fungi') return camposLinhagem(j);
+  if (matchOk(j) && j.kingdom === 'Fungi') return { l: camposLinhagem(j), aceito: nomeAceito(j) };
   j = await getJSON(base);
-  return matchOk(j) ? camposLinhagem(j) : [];
+  return matchOk(j) ? { l: camposLinhagem(j), aceito: nomeAceito(j) } : { l: [], aceito: '' };
 }
 const CAMPOS_TAX = ['kingdom', 'phylum', 'class', 'order', 'family'];
-/* O Outline of Fungi (Wijayawardene et al. 2022) manda em filo, classe e ordem: quando a ordem consta no Outline (ou, sem ordem, a classe),
-   filo e classe passam a ser os dele, mesmo que o GBIF Backbone discorde. O que o Outline não cobre (famílias, ordens ausentes dele) continua
-   vindo do GBIF e aparece na auditoria. */
-export function alinharComOutline(final, outline) {
+/* O Outline of Fungi (https://www.outlineoffungi.org) manda na classificação: filo, classe, ordem e família.
+   1) Pelo gênero: se o gênero do nome consta no Outline (data/outline-taxa.json), família, ordem, classe e filo passam a ser os dele.
+   2) Pelos níveis superiores: se a ordem (ou, na falta dela, a classe) consta em data/outline-fungi.json, filo e classe passam a ser os dele.
+   (se o Index Fungorum ou o GBIF dizem que o nome é sinônimo, vale o gênero do nome atual: Chiodecton sanguineum → Herpothallon → Arthoniaceae)
+   3) Sinônimos do Outline (ex.: Wiesneriomycetales = Tubeufiales, Candelariomycetes = Lichinomycetes) viram o nome aceito.
+   Campos que o Outline deixa em branco ("incertae sedis") não apagam o que o GBIF trouxe. O que o Outline não cobre continua vindo
+   do GBIF e aparece na auditoria. `divergencias` (opcional) recebe os nomes cuja família mudou, para conferência. */
+export function alinharComOutline(final, outline, taxa = null, divergencias = null, aceitos = {}) {
   const ordens = new Map(), classes = new Map();
   const marca = (m, k, v) => m.set(k, m.has(k) && m.get(k).chave !== v.chave ? { ambiguo: true } : v);
   for (const [ph, cls] of Object.entries(outline?.fungi || {})) for (const [c, ords] of Object.entries(cls)) {
     marca(classes, c, { ph, chave: ph });
     for (const o of ords) marca(ordens, o, { ph, c, chave: `${ph}|${c}` });
   }
+  const gen = taxa?.generos || {}, fam = taxa?.familias || {}, sin = taxa?.sinonimos || {};
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let n = 0;
   for (const [k, v] of Object.entries(final)) {
     if (!v || v.length < 5 || v[0] !== 'Fungi') continue;
-    const novo = [...v], od = ordens.get(v[3]), cl = classes.get(v[2]);
-    if (v[3] && od && !od.ambiguo) { novo[1] = od.ph; if (od.c !== 'Incertae sedis') novo[2] = od.c; }
-    else if (!v[3] && v[2] && cl && !cl.ambiguo) novo[1] = cl.ph;
-    if (novo[1] !== v[1] || novo[2] !== v[2]) { final[k] = novo; n++; }
+    const novo = [...v], palavras = (aceitos[k] || k).split(' '), g = cap(palavras[0]);   // o gênero ATUAL (nome aceito) decide a família
+    const aceito = gen[g] ? g : (sin.generos?.[g] ?? g);                   // gênero aceito nunca vira sinônimo
+    if (gen[aceito]) {                                                    // 1) pelo gênero
+      const [f, o, c, p] = gen[aceito];
+      if (p) novo[1] = p;
+      if (c && c !== 'Incertae sedis') novo[2] = c;
+      if (o) novo[3] = o;
+      if (f) novo[4] = f;
+    } else if (palavras.length === 1 && fam[cap(k)]) {                    // nome de família: usa a ordem/classe/filo dela
+      const [o, c, p] = fam[cap(k)];
+      if (p) novo[1] = p;
+      if (c && c !== 'Incertae sedis') novo[2] = c;
+      if (o) novo[3] = o;
+      novo[4] = cap(k);
+    }
+    if (!fam[novo[4]] && sin.familias?.[novo[4]]) novo[4] = sin.familias[novo[4]];       // 3) sinônimos
+    if (!ordens.has(novo[3]) && sin.ordens?.[novo[3]]) novo[3] = sin.ordens[novo[3]];
+    if (!classes.has(novo[2]) && sin.classes?.[novo[2]]) novo[2] = sin.classes[novo[2]];
+    const od = ordens.get(novo[3]), cl = classes.get(novo[2]);           // 2) níveis superiores
+    if (novo[3] && od && !od.ambiguo) { novo[1] = od.ph; if (od.c !== 'Incertae sedis') novo[2] = od.c; }
+    else if (!novo[3] && novo[2] && cl && !cl.ambiguo) novo[1] = cl.ph;
+    if (novo.some((x, i) => x !== v[i])) {
+      final[k] = novo; n++;
+      if (divergencias && novo[4] !== v[4]) divergencias.push({ nome: k, gbif: { ordem: v[3], familia: v[4] }, outline: { ordem: novo[3], familia: novo[4] } });
+    }
   }
   return n;
 }
+
 /* aplica data/taxonomia-correcoes.json: { "correcoes": { "nome completo": {family:"..."} }, "generos": { "gênero": {...} }, "familias": { "Família": {order:"..."} } } (ordem de aplicação: nomes, gêneros, famílias) */
 export function aplicarCorrecoes(final, corr) {
   let n = 0;
@@ -490,14 +574,14 @@ export function aplicarCorrecoes(final, corr) {
 }
 /* aponta incoerências para conferência humana (não altera nada): gêneros com mais de uma família, famílias com mais de uma
    ordem e ordens que o Outline of Fungi não reconhece dentro do filo informado */
-export function auditarTaxonomia(final, outline) {
+export function auditarTaxonomia(final, outline, aceitos = {}) {
   const gen = new Map(), fam = new Map();
   const ordensOutline = new Map();
   for (const [ph, classes] of Object.entries(outline?.fungi || {})) for (const ords of Object.values(classes)) for (const o of ords) (ordensOutline.get(o) || ordensOutline.set(o, new Set()).get(o)).add(ph);
   const ordensSuspeitas = [];
   for (const [k, v] of Object.entries(final)) {
     if (!v || v.length < 5) continue;
-    const [, ph, , od, fa] = v, g = k.split(' ')[0];
+    const [, ph, , od, fa] = v, g = (aceitos[k] || k).split(' ')[0];   // nomes antigos contam no gênero atual
     if (fa) {
       const m = gen.get(g) || gen.set(g, new Map()).get(g);
       (m.get(fa) || m.set(fa, []).get(fa)).push(k);
@@ -509,19 +593,24 @@ export function auditarTaxonomia(final, outline) {
   const familias = [...fam].filter(([, o]) => o.size > 1).map(([f, o]) => ({ familia: f, ordens: [...o].sort() })).sort((a, b) => a.familia.localeCompare(b.familia));
   return { generosComMaisDeUmaFamilia: generos, familiasComMaisDeUmaOrdem: familias, ordensForaDoOutline: ordensSuspeitas.sort((a, b) => a.nome.localeCompare(b.nome)) };
 }
-async function atualizarTaxonomia(raw) {
+export async function atualizarTaxonomia(raw) {
   const nomes = new Map();
   for (const a of Object.values(raw)) for (const o of a) if (o.k && o.sci && !nomes.has(o.k)) nomes.set(o.k, o.sci);
   let ant = { taxa: {} };
   try { ant = JSON.parse(await fs.readFile(TAX_PATH, 'utf-8')); } catch { /* primeira vez */ }
-  const taxa = {};
-  for (const [k, v] of Object.entries(ant.taxa || {})) if (nomes.has(k) && !(process.env.REFRESH_TAXONOMIA && !v.length)) taxa[k] = v;
+  const taxa = {}, aceitos = {};
+  const recomeca = (ant.schema || 1) < 3;   // arquivos antigos não guardavam o nome aceito: reclassifica tudo uma vez
+  for (const [k, v] of Object.entries(ant.taxa || {})) if (!recomeca && nomes.has(k) && !(process.env.REFRESH_TAXONOMIA && !v.length)) { taxa[k] = v; if (ant.aceitos?.[k]) aceitos[k] = ant.aceitos[k]; }
   const faltam = [...nomes].filter(([k]) => !(k in taxa));
   let i = 0, falhas = 0, novos = 0;
   const trabalhador = async () => {
     while (i < faltam.length && falhas < 40) {
       const [k, nome] = faltam[i++];
-      try { taxa[k] = await resolverLinhagem(nome); novos++; falhas = 0; }
+      try {
+        const r = await resolverLinhagem(nome); taxa[k] = r.l; novos++; falhas = 0;
+        const atual = await consultarIndexFungorum(k) || r.aceito;                 // o Index Fungorum manda; o GBIF completa
+        if (atual && atual !== k) aceitos[k] = atual;
+      }
       catch { falhas++; }
       await sleep(40);
     }
@@ -532,18 +621,22 @@ async function atualizarTaxonomia(raw) {
   for (const k of [...nomes.keys()].sort()) if (k in taxa) final[k] = taxa[k];
   let outline = null;
   try { outline = JSON.parse(await fs.readFile(OUTLINE_PATH, 'utf-8')); } catch { /* sem Outline */ }
-  const alinhados = alinharComOutline(final, outline);          // 1º o Outline manda em filo, classe e ordem
+  let outlineTaxa = null;
+  try { outlineTaxa = JSON.parse(await fs.readFile(OUTLINE_TAXA_PATH, 'utf-8')); } catch { /* sem famílias/gêneros do Outline */ }
+  const divergencias = [];
+  const alinhados = alinharComOutline(final, outline, outlineTaxa, divergencias, aceitos);   // 1º o Outline manda em filo, classe, ordem e família
   let corr = {};
   try { corr = JSON.parse(await fs.readFile(TAX_CORR_PATH, 'utf-8')); } catch { /* sem correções */ }
   const corrigidos = aplicarCorrecoes(final, corr);             // 2º as correções manuais valem por cima de tudo
-  const aud = auditarTaxonomia(final, outline);
-  const audTxt = JSON.stringify({ note: 'Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.', ...aud }, null, 1);
+  const aud = auditarTaxonomia(final, outline, aceitos);
+  const audTxt = JSON.stringify({ note: 'Gerado pela rotina semanal. Aponta incoerências da classificação para conferência; para corrigir, use data/taxonomia-correcoes.json. "familiaAlteradaPeloOutline" lista os nomes cuja família o GBIF trazia diferente do Outline of Fungi (o Outline vale; se for um nome antigo de espécie hoje em outro gênero, corrija o nome em taxonomia-correcoes.json).', familiaAlteradaPeloOutline: divergencias.sort((x, y) => x.nome.localeCompare(y.nome)), ...aud }, null, 1);
   let audAnt = ''; try { audAnt = await fs.readFile(TAX_AUD_PATH, 'utf-8'); } catch { /* primeira vez */ }
   if (audAnt !== audTxt) { await fs.mkdir(path.dirname(TAX_AUD_PATH), { recursive: true }); await fs.writeFile(TAX_AUD_PATH, audTxt, 'utf-8'); }
-  const mudou = !ant.taxa || JSON.stringify(ant.taxa) !== JSON.stringify(final);
+  const aceitosFinal = Object.fromEntries(Object.entries(aceitos).filter(([k]) => k in final).sort(([x], [y]) => x.localeCompare(y)));
+  const mudou = recomeca || !ant.taxa || JSON.stringify(ant.taxa) !== JSON.stringify(final) || JSON.stringify(ant.aceitos || {}) !== JSON.stringify(aceitosFinal);
   if (mudou) {
     await fs.mkdir(path.dirname(TAX_PATH), { recursive: true });
-    await fs.writeFile(TAX_PATH, JSON.stringify({ source: 'GBIF Backbone (species/match)', generated: new Date().toISOString(), fields: ['kingdom', 'phylum', 'class', 'order', 'family'], taxa: final }), 'utf-8');
+    await fs.writeFile(TAX_PATH, JSON.stringify({ source: 'GBIF Backbone (species/match) e Index Fungorum (sinonímia), alinhados ao Outline of Fungi', schema: 3, generated: new Date().toISOString(), fields: ['kingdom', 'phylum', 'class', 'order', 'family'], aceitos: aceitosFinal, taxa: final }), 'utf-8');
   }
   const semMatch = Object.values(final).filter(v => !v.length).length;
   console.log(`Taxonomia: ${Object.keys(final).length} nomes (${novos} novos, ${semMatch} sem correspondência)${mudou ? ' (arquivo atualizado)' : ' (sem mudanças)'}.`);

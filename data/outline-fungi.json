@@ -1,10 +1,11 @@
 {
- "source": "Wijayawardene NN, Hyde KD, Dai DQ, Sánchez-García M, Goto BT et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. doi:10.5943/mycosphere/13/1/2",
- "note": "Tabelas 2 (Fungi) e 3 (Eumycetozoa, fungus-like). Chaves: filo > classe > ordens. \"Incertae sedis\" agrupa ordens sem classe definida. \"outside\" e \"aliases\" são acréscimos do painel: grupos que bases de dados podem lançar sob Fungi, mas que o Outline não trata como Fungi, e nomes antigos de filos.",
+ "source": "Outline of Fungi, https://www.outlineoffungi.org/outline.php (consulta em 2026-12-12). Base: Wijayawardene NN et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. doi:10.5943/mycosphere/13/1/2, atualizada no site.",
+ "note": "Seção \"Outline of Fungi\" do site (filo > classe > ordens); fósseis e organismos fungus-like não entram aqui. \"Incertae sedis\" agrupa ordens sem classe definida. \"fungusLike\", \"outside\", \"aliases\" e \"obsolete\" são acréscimos do painel (grupos que bases de dados podem lançar sob Fungi, mas que o Outline não trata como Fungi, e nomes antigos de filos). Gerado por scripts/importar-outline.mjs.",
+ "consultadoEm": "2026-12-12",
  "counts": {
-  "phyla": 20,
-  "classes": 80,
-  "orders": 285
+  "phyla": 19,
+  "classes": 83,
+  "orders": 320
  },
  "fungi": {
   "Aphelidiomycota": {
@@ -13,61 +14,58 @@
    ]
   },
   "Ascomycota": {
-   "Archaeorhizomycetes": [
-    "Archaeorhizomycetales"
-   ],
    "Arthoniomycetes": [
     "Arthoniales",
     "Lichenostigmatales"
    ],
-   "Candelariomycetes": [
-    "Candelariales"
-   ],
-   "Coniocybomycetes": [
-    "Coniocybales"
-   ],
    "Dothideomycetes": [
+    "Arthrocatenales",
+    "Aureoconidiellales",
+    "Capnodiales",
+    "Cladosporiales",
+    "Comminutisporales",
+    "Dothideales",
+    "Mycosphaerellales",
+    "Myriangiales",
+    "Neophaeothecales",
+    "Phaeothecales",
+    "Racodiales",
+    "Gloniales",
+    "Hysteriales",
+    "Mytilinidiales",
+    "Pleosporales",
     "Abrothallales",
     "Acrospermales",
     "Asterinales",
     "Aulographales",
     "Botryosphaeriales",
-    "Aureoconidiellales",
-    "Capnodiales",
     "Catinellales",
     "Cladoriellales",
-    "Cladosporiales",
     "Collemopsidiales",
-    "Comminutisporales",
     "Coniosporiales",
-    "Dothideales",
     "Dyfrolomycetales",
+    "Endophytiales",
+    "Endosporiales",
     "Eremithallales",
     "Eremomycetales",
-    "Gloniales",
     "Holmiellales",
     "Homortomycetales",
-    "Hysteriales",
     "Jahnulales",
     "Kirschsteiniotheliales",
     "Lembosinales",
     "Lichenotheliales",
+    "Lineolatales",
     "Microthyriales",
     "Minutisphaerales",
     "Monoblastiales",
     "Murramarangomycetales",
     "Muyocopronales",
-    "Mycosphaerellales",
-    "Myriangiales",
-    "Mytilinidiales",
     "Natipusillales",
-    "Neophaeothecales",
+    "Neodactylariales",
     "Parmulariales",
     "Patellariales",
-    "Phaeothecales",
+    "Phaeosclerales",
     "Phaeotrichales",
-    "Pleosporales",
-    "Racodiales",
     "Stigmatodiscales",
     "Strigulales",
     "Superstratomycetales",
@@ -78,19 +76,17 @@
     "Zeloasperisporiales"
    ],
    "Eurotiomycetes": [
-    "Arachnomycetales",
     "Chaetothyriales",
-    "Coryneliales",
-    "Eurotiales",
-    "Mycocaliciales",
-    "Onygenales",
     "Phaeomoniellales",
     "Pyrenulales",
-    "Sclerococcales",
-    "Verrucariales"
-   ],
-   "Geoglossomycetes": [
-    "Geoglossales"
+    "Verrucariales",
+    "Coryneliales",
+    "Arachnomycetales",
+    "Eurotiales",
+    "Onygenales",
+    "Tuberculiformales",
+    "Mycocaliciales",
+    "Sclerococcales"
    ],
    "Laboulbeniomycetes": [
     "Herpomycetales",
@@ -99,26 +95,26 @@
    ],
    "Lecanoromycetes": [
     "Acarosporales",
-    "Baeomycetales",
+    "Cryptocaliciales",
     "Caliciales",
-    "Graphidales",
-    "Gyalectales",
     "Lecanorales",
     "Lecideales",
     "Leprocaulales",
-    "Micropeltidales",
+    "Peltigerales",
+    "Rhizocarpales",
+    "Teloschistales",
+    "Baeomycetales",
+    "Graphidales",
+    "Gyalectales",
     "Odontotrematales",
     "Ostropales",
-    "Peltigerales",
     "Pertusariales",
-    "Rhizocarpales",
     "Sarrameanales",
     "Schaereriales",
-    "Sporastatiales",
-    "Teloschistales",
     "Thelenellales",
-    "Turquoiseomycetales",
-    "Umbilicariales"
+    "Umbilicariales",
+    "Micropeltidales",
+    "Turquoiseomycetales"
    ],
    "Leotiomycetes": [
     "Chaetomellales",
@@ -127,20 +123,20 @@
     "Lauriomycetales",
     "Leotiales",
     "Marthamycetales",
-    "Medeolariales",
     "Micraspidales",
     "Phacidiales",
     "Rhytismatales",
-    "Thelebolales"
+    "Thelebolales",
+    "Umbellidiales"
    ],
    "Lichinomycetes": [
-    "Lichinales"
-   ],
-   "Neolectomycetes": [
-    "Neolectales"
-   ],
-   "Novakomycetes": [
-    "Novakomycetales"
+    "Candelariales",
+    "Coniocybales",
+    "Geoglossales",
+    "Lichinales",
+    "Sareales",
+    "Symbiotaphrinales",
+    "Xylonales"
    ],
    "Orbiliomycetes": [
     "Orbiliales"
@@ -148,72 +144,107 @@
    "Pezizomycetes": [
     "Pezizales"
    ],
-   "Pneumocystomycetes": [
-    "Pneumocystidales"
-   ],
-   "Saccharomycetes": [
-    "Saccharomycetales"
-   ],
-   "Schizosaccharomycetes": [
-    "Schizosaccharomycetales"
-   ],
    "Sordariomycetes": [
-    "Amphisphaeriales",
-    "Amplistromatales",
     "Annulatascales",
     "Atractosporales",
-    "Boliniales",
-    "Calosphaeriales",
+    "Barbatosphaeriales",
     "Cancellidiales",
-    "Catabotryales",
-    "Cephalothecales",
-    "Chaetosphaeriales",
-    "Coniochaetales",
-    "Conioscyphales",
-    "Coronophorales",
-    "Delonicicolales",
+    "Conlariales",
+    "Calosphaeriales",
+    "Ceratolentales",
     "Diaporthales",
     "Distoseptisporales",
-    "Falcocladiales",
-    "Fuscosporellales",
-    "Glomerellales",
-    "Hypocreales",
     "Jobellisiales",
-    "Koralionastetales",
-    "Lulworthiales",
     "Magnaporthales",
-    "Meliolales",
-    "Microascales",
     "Myrmecridiales",
     "Ophiostomatales",
     "Pararamichloridiales",
-    "Parasympodiellales",
     "Phomatosporales",
-    "Phyllachorales",
-    "Pisorisporiales",
-    "Pleurotheciales",
-    "Pseudodactylariales",
-    "Savoryellales",
-    "Sordariales",
-    "Spathulosporales",
+    "Rhamphoriales",
     "Sporidesmiales",
     "Tirisporellales",
     "Togniniales",
+    "Xenospadicoidales",
+    "Thyridiales",
+    "Coronophorales",
+    "Falcocladiales",
+    "Glomerellales",
+    "Hypocreales",
+    "Microascales",
     "Torpedosporales",
+    "Koralionastetales",
+    "Lulworthiales",
+    "Pisorisporiales",
+    "Conioscyphales",
+    "Fuscosporellales",
+    "Pleurotheciales",
+    "Savoryellales",
+    "Boliniales",
+    "Cephalothecales",
+    "Chaetosphaeriales",
+    "Coniochaetales",
+    "Meliolales",
+    "Phyllachorales",
+    "Pinibarreniales",
+    "Planisphaeriales",
+    "Pseudodactylariales",
     "Tracyllalales",
     "Vermiculariopsiellales",
-    "Xenospadicoidales",
-    "Xylariales"
-   ],
-   "Taphrinomycetes": [
-    "Taphrinales"
+    "Sordariales",
+    "Amphisphaeriales",
+    "Delonicicolales",
+    "Xylariales",
+    "Amplistromatales",
+    "Catabotryales",
+    "Spathulosporales",
+    "Xenodactylariales"
    ],
    "Xylobotryomycetes": [
     "Xylobotryales"
    ],
-   "Xylonomycetes": [
-    "Symbiotaphrinales",
-    "Xylonales"
+   "Alloascoideomycetes": [
+    "Alloascoideales"
+   ],
+   "Dipodascomycetes": [
+    "Dipodascales"
+   ],
+   "Lipomycetes": [
+    "Lipomycetales"
+   ],
+   "Pichiomycetes": [
+    "Alaninales",
+    "Pichiales",
+    "Serinales"
+   ],
+   "Saccharomycetes": [
+    "Ascoideales",
+    "Phaffomycetales",
+    "Saccharomycetales",
+    "Saccharomycodales"
+   ],
+   "Sporopachydermiomycetes": [
+    "Sporopachydermiales"
+   ],
+   "Trigonopsidomycetes": [
+    "Trigonopsidales"
+   ],
+   "Archaeorhizomycetes": [
+    "Archaeorhizomycetales"
+   ],
+   "Neolectomycetes": [
+    "Neolectales"
+   ],
+   "Novakomycetes": [
+    "Novakomycetales"
+   ],
+   "Pneumocystomycetes": [
+    "Pneumocystidales"
+   ],
+   "Schizosaccharomycetes": [
+    "Schizosaccharomycetales"
+   ],
+   "Taphrinomycetes": [
+    "Taphrinales"
    ],
    "Incertae sedis": [
     "Thelocarpales",
@@ -245,19 +276,37 @@
     "Polyporales",
     "Russulales",
     "Sebacinales",
+    "Sistotremastrales",
     "Stereopsidales",
     "Thelephorales",
     "Trechisporales",
-    "Tremellodendropsidales"
+    "Tremellodendropsidales",
+    "Xenasmatellales"
+   ],
+   "Bartheletiomycetes": [
+    "Bartheletiales"
+   ],
+   "Dacrymycetes": [
+    "Dacrymycetales",
+    "Unilacrymales"
+   ],
+   "Tremellomycetes": [
+    "Chionasterales",
+    "Cystofilobasidiales",
+    "Filobasidiales",
+    "Holtermanniales",
+    "Tremellales",
+    "Trichosporonales"
+   ],
+   "Wallemiomycetes": [
+    "Geminibasidiales",
+    "Wallemiales"
    ],
    "Agaricostilbomycetes": [
     "Agaricostilbales"
    ],
    "Atractiellomycetes": [
     "Atractiellales"
-   ],
-   "Bartheletiomycetes": [
-    "Bartheletiales"
    ],
    "Classiculomycetes": [
     "Classiculales"
@@ -272,24 +321,6 @@
     "Naohideales",
     "Sakaguchiales"
    ],
-   "Dacrymycetes": [
-    "Dacrymycetales",
-    "Unilacrymales"
-   ],
-   "Exobasidiomycetes": [
-    "Ceraceosorales",
-    "Doassansiales",
-    "Entylomatales",
-    "Exobasidiales",
-    "Georgefischeriales",
-    "Golubeviales",
-    "Microstromatales",
-    "Robbauerales",
-    "Tilletiales"
-   ],
-   "Malasseziomycetes": [
-    "Malasseziales"
-   ],
    "Microbotryomycetes": [
     "Heitmaniales",
     "Heterogastridiales",
@@ -302,9 +333,6 @@
    "Mixiomycetes": [
     "Mixiales"
    ],
-   "Moniliellomycetes": [
-    "Moniliellales"
-   ],
    "Pucciniomycetes": [
     "Helicobasidiales",
     "Pachnocybales",
@@ -315,26 +343,39 @@
    "Spiculogloeomycetes": [
     "Spiculogloeales"
    ],
-   "Tremellomycetes": [
-    "Chionasterales",
-    "Cystofilobasidiales",
-    "Filobasidiales",
-    "Holtermanniales",
-    "Tremellales",
-    "Trichosporonales"
-   ],
    "Tritirachiomycetes": [
     "Tritirachiales"
    ],
+   "Exobasidiomycetes": [
+    "Ceraceosorales",
+    "Doassansiales",
+    "Entylomatales",
+    "Exobasidiales",
+    "Franziozymales",
+    "Georgefischeriales",
+    "Golubeviales",
+    "Microstromatales",
+    "Robbauerales",
+    "Tilletiales"
+   ],
+   "Malasseziomycetes": [
+    "Malasseziales"
+   ],
+   "Moniliellomycetes": [
+    "Moniliellales"
+   ],
+   "Peribolosporomycetes": [
+    "Peribolosporales"
+   ],
    "Ustilaginomycetes": [
+    "Quasiramulariales",
     "Uleiellales",
     "Urocystidales",
     "Ustilaginales",
     "Violaceomycetales"
    ],
-   "Wallemiomycetes": [
-    "Geminibasidiales",
-    "Wallemiales"
+   "Incertae sedis": [
+    "Cintractiellales"
    ]
   },
   "Blastocladiomycota": {
@@ -352,17 +393,17 @@
     "Calcarisporiellales"
    ]
   },
-  "Caulochytriomycota": {
+  "Chytridiomycota": {
    "Caulochytriomycetes": [
     "Caulochytriales"
-   ]
-  },
-  "Chytridiomycota": {
+   ],
    "Chytridiomycetes": [
     "Chytridiales",
     "Nephridiophagales",
     "Polyphagales",
-    "Saccopodiales"
+    "Saccopodiales",
+    "Zygophlyctidales",
+    "Zygorhizidiales"
    ],
    "Cladochytriomycetes": [
     "Cladochytriales"
@@ -410,6 +451,7 @@
    ],
    "Glomeromycetes": [
     "Diversisporales",
+    "Entrophosporales",
     "Gigasporales",
     "Glomerales"
    ],
@@ -431,7 +473,8 @@
     "Harpellales"
    ],
    "Kickxellomycetes": [
-    "Kickxellales"
+    "Kickxellales",
+    "Orphellales"
    ],
    "Ramicandelaberomycetes": [
     "Ramicandelaberales"
@@ -472,10 +515,8 @@
    ]
   },
   "Rozellomycota": {
-   "Rudimicrosporea": [
-    "Metchnikovellida"
-   ],
-   "Microsporidea": [
+   "Rudimicrosporia": [],
+   "Microsporidia": [
     "Amblyosporida",
     "Neopereziida",
     "Ovavesiculida",

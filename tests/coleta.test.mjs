@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, normPropsSplink, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -106,11 +106,29 @@ const ocorrencias = n => Array.from({ length: n }, (_, i) => ocorrencia(i + 1));
 test('GBIF: uma forma de consulta que devolve só uma parte não reduz a base', async () => {
   globalThis.fetch = gbifFalso({ gadm: ocorrencias(4474), poligono: ocorrencias(13223), texto: ocorrencias(12000) });
   const r = await coletarGbif();
+  assert.equal(r.length, 12000);   // o polígono (retângulo) fica de fora quando outra forma é quase completa
+});
+
+test('GBIF: polígono só entra quando as outras formas vêm muito incompletas', async () => {
+  globalThis.fetch = gbifFalso({ gadm: ocorrencias(4474), poligono: ocorrencias(13223), texto: ocorrencias(3000) });
+  const r = await coletarGbif();
   assert.equal(r.length, 13223);
 });
 
+test('speciesLink: campos em minúsculas (collector, species, yearcollected) são lidos', () => {
+  const f = { geometry: { coordinates: [-40.5, -20.1] }, properties: { genus: 'Cladonia', species: 'rangiferina', collector: 'A. Silva', yearcollected: '2004', monthcollected: '3', daycollected: '9', catalognumber: 'VIES 777', county: 'Guarapari' } };
+  const r = slimSplink(f);
+  assert.equal(r.sci, 'Cladonia rangiferina');
+  assert.equal(r.rank, 'species');
+  assert.equal(r.rec, 'A. Silva');
+  assert.equal(r.date, '2004-03-09');
+  assert.equal(r.inst, 'VIES');
+  assert.equal(r.cat, 'VIES:777');
+  assert.equal(normPropsSplink({ species: 'Cladonia rangiferina' }).specificEpithet, 'rangiferina');
+});
+
 test('GBIF: lista encerrada antes do fim é retomada', async () => {
-  globalThis.fetch = gbifFalso({ gadm: ocorrencias(900), poligono: ocorrencias(1500), texto: ocorrencias(900) }, { encerraCedo: true });
+  globalThis.fetch = gbifFalso({ gadm: ocorrencias(300), poligono: ocorrencias(1500), texto: ocorrencias(300) }, { encerraCedo: true });
   const r = await coletarGbif();
   assert.equal(r.length, 1500);
 });

@@ -227,29 +227,46 @@ async function coletarInat() {
   return [...out.values()];
 }
 
-async function gbifPaginas(qs, mapa) {
-  let off = 0;
+export async function gbifPaginas(qs, mapa) {
+  let off = 0, count = null, retomadas = 0;
   for (;;) {
     const j = await getJSON(`https://api.gbif.org/v1/occurrence/search?taxonKey=5&${qs}&limit=300&offset=${off}`);
-    for (const o of j.results || []) { const r = slimGbif(o); mapa.set(r.id, r); }
-    off += (j.results || []).length;
-    if (j.endOfRecords || !j.results?.length || off + 300 > 100000) break;
+    if (count === null) count = j.count ?? null;
+    const res = j.results || [];
+    for (const o of res) { const r = slimGbif(o); mapa.set(r.id, r); }
+    off += res.length;
+    /* a API às vezes encerra a lista antes do fim (página vazia ou endOfRecords cedo demais): tenta de novo antes de aceitar */
+    const faltando = count !== null && off < count * 0.98;
+    if ((!res.length || j.endOfRecords) && faltando && retomadas < 3) { retomadas++; await sleep(3000 * retomadas); continue; }
+    if (j.endOfRecords || !res.length || off + 300 > 100000) break;
     await sleep(200);
   }
+  return { informados: count, recebidos: off };
 }
-async function coletarGbif() {
+/* Consulta as três formas de recortar o Espírito Santo (divisão administrativa do GBIF, polígono e texto do estado) e fica com a que
+   trouxe mais registros. Antes a rotina usava a primeira que não dava erro, mas uma forma pode "funcionar" e devolver só uma parte
+   (ex.: 4.474 registros em vez de 13.223) quando o GBIF reprocessa os dados. */
+export async function coletarGbif() {
   try {
     const j = await getJSON(`https://api.gbif.org/v1/occurrence/search?datasetKey=${RB_DS}&limit=1`);
     JB.pub = j.results?.[0]?.publishingOrgKey || '';
   } catch { /* sem a organização, o JABOT é reconhecido pelos outros critérios */ }
-  let mapa = null, ultimo = null;
-  for (const qs of ['gadmGid=BRA.8_1', 'country=BR&geometry=' + encodeURIComponent(ES_WKT), 'country=BR&hasCoordinate=true&' + ST_ES]) {
+  const formas = [['gadmGid=BRA.8_1', 'divisão administrativa (GADM)'], ['country=BR&geometry=' + encodeURIComponent(ES_WKT), 'polígono'], ['country=BR&hasCoordinate=true&' + ST_ES, 'texto do estado']];
+  let melhor = null, ultimo = null;
+  const tentativas = [];
+  for (const [qs, nome] of formas) {
     const m = new Map();
-    try { await gbifPaginas(qs, m); mapa = m; break; } catch (e) { ultimo = e; }
+    try {
+      const r = await gbifPaginas(qs, m);
+      tentativas.push({ forma: nome, informados: r.informados, recebidos: r.recebidos, unicos: m.size });
+      console.log(`gbif: ${nome}: ${m.size} registros únicos (${r.informados ?? '?'} informados pela API).`);
+      if (!melhor || m.size > melhor.mapa.size) melhor = { mapa: m, nome };
+    } catch (e) { ultimo = e; tentativas.push({ forma: nome, erro: String(e.message || e) }); console.log(`::warning::gbif: a forma "${nome}" falhou: ${e.message || e}`); }
   }
-  if (!mapa) throw new Error((ultimo?.message || 'falha') + ' (tentadas 3 formas de consulta)');
-  try { await gbifPaginas('country=BR&hasCoordinate=false&' + ST_ES, mapa); } catch { /* registros sem coordenadas: opcional */ }
-  return [...mapa.values()];
+  if (!melhor) throw new Error((ultimo?.message || 'falha') + ' (tentadas 3 formas de consulta)');
+  DIAG.gbif = { escolhida: melhor.nome, formas: tentativas };
+  try { await gbifPaginas('country=BR&hasCoordinate=false&' + ST_ES, melhor.mapa); } catch { /* registros sem coordenadas: opcional */ }
+  return [...melhor.mapa.values()];
 }
 
 async function coletarSibbr() {

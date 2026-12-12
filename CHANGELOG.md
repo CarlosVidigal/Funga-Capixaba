@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.2.3 · 12/12/2026
+
+- Rotina semanal: o GBIF passa a consultar as três formas de recorte ao mesmo tempo (antes uma depois da outra, o que estourou o limite de 30 minutos do GitHub), cada fonte tem limite de 22 minutos (se travar, conta como falha e as outras ainda são salvas), o log mostra o tempo de cada fonte e o limite do fluxo subiu para 45 minutos.
+
 ## 1.2.2 · 12/12/2026
 
 - GBIF: a rotina passa a consultar as três formas de recortar o Espírito Santo (divisão administrativa, polígono e texto do estado) e a ficar com a que trouxe mais registros, e retoma a lista quando a API a encerra antes do fim. Antes, uma forma que “funcionava” mas devolvia só uma parte (4.474 registros em vez de 13.223) derrubava a coleta do GBIF.

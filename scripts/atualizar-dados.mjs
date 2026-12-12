@@ -454,6 +454,26 @@ async function resolverLinhagem(nome) {
   return matchOk(j) ? camposLinhagem(j) : [];
 }
 const CAMPOS_TAX = ['kingdom', 'phylum', 'class', 'order', 'family'];
+/* O Outline of Fungi (Wijayawardene et al. 2022) manda em filo, classe e ordem: quando a ordem consta no Outline (ou, sem ordem, a classe),
+   filo e classe passam a ser os dele, mesmo que o GBIF Backbone discorde. O que o Outline não cobre (famílias, ordens ausentes dele) continua
+   vindo do GBIF e aparece na auditoria. */
+export function alinharComOutline(final, outline) {
+  const ordens = new Map(), classes = new Map();
+  const marca = (m, k, v) => m.set(k, m.has(k) && m.get(k).chave !== v.chave ? { ambiguo: true } : v);
+  for (const [ph, cls] of Object.entries(outline?.fungi || {})) for (const [c, ords] of Object.entries(cls)) {
+    marca(classes, c, { ph, chave: ph });
+    for (const o of ords) marca(ordens, o, { ph, c, chave: `${ph}|${c}` });
+  }
+  let n = 0;
+  for (const [k, v] of Object.entries(final)) {
+    if (!v || v.length < 5 || v[0] !== 'Fungi') continue;
+    const novo = [...v], od = ordens.get(v[3]), cl = classes.get(v[2]);
+    if (v[3] && od && !od.ambiguo) { novo[1] = od.ph; if (od.c !== 'Incertae sedis') novo[2] = od.c; }
+    else if (!v[3] && v[2] && cl && !cl.ambiguo) novo[1] = cl.ph;
+    if (novo[1] !== v[1] || novo[2] !== v[2]) { final[k] = novo; n++; }
+  }
+  return n;
+}
 /* aplica data/taxonomia-correcoes.json: { "correcoes": { "nome completo": {family:"..."} }, "generos": { "gênero": {...} }, "familias": { "Família": {order:"..."} } } (ordem de aplicação: nomes, gêneros, famílias) */
 export function aplicarCorrecoes(final, corr) {
   let n = 0;
@@ -510,11 +530,12 @@ async function atualizarTaxonomia(raw) {
   if (falhas >= 40) throw new Error('GBIF instável: a classificação foi interrompida (os nomes já resolvidos foram guardados)');
   const final = {};
   for (const k of [...nomes.keys()].sort()) if (k in taxa) final[k] = taxa[k];
-  let corr = {};
-  try { corr = JSON.parse(await fs.readFile(TAX_CORR_PATH, 'utf-8')); } catch { /* sem correções */ }
-  const corrigidos = aplicarCorrecoes(final, corr);
   let outline = null;
   try { outline = JSON.parse(await fs.readFile(OUTLINE_PATH, 'utf-8')); } catch { /* sem Outline */ }
+  const alinhados = alinharComOutline(final, outline);          // 1º o Outline manda em filo, classe e ordem
+  let corr = {};
+  try { corr = JSON.parse(await fs.readFile(TAX_CORR_PATH, 'utf-8')); } catch { /* sem correções */ }
+  const corrigidos = aplicarCorrecoes(final, corr);             // 2º as correções manuais valem por cima de tudo
   const aud = auditarTaxonomia(final, outline);
   const audTxt = JSON.stringify({ note: 'Gerado pela rotina semanal. Aponta incoerências da classificação (GBIF Backbone) para conferência; para corrigir, use data/taxonomia-correcoes.json.', ...aud }, null, 1);
   let audAnt = ''; try { audAnt = await fs.readFile(TAX_AUD_PATH, 'utf-8'); } catch { /* primeira vez */ }
@@ -526,8 +547,8 @@ async function atualizarTaxonomia(raw) {
   }
   const semMatch = Object.values(final).filter(v => !v.length).length;
   console.log(`Taxonomia: ${Object.keys(final).length} nomes (${novos} novos, ${semMatch} sem correspondência)${mudou ? ' (arquivo atualizado)' : ' (sem mudanças)'}.`);
-  console.log(`Taxonomia: ${corrigidos} correções manuais aplicadas; auditoria: ${aud.generosComMaisDeUmaFamilia.length} gêneros com mais de uma família, ${aud.familiasComMaisDeUmaOrdem.length} famílias com mais de uma ordem, ${aud.ordensForaDoOutline.length} ordens fora do Outline.`);
-  return { ok: true, total: Object.keys(final).length, novos, semCorrespondencia: semMatch, changed: mudou, corrigidos, auditoria: { generos: aud.generosComMaisDeUmaFamilia.length, familias: aud.familiasComMaisDeUmaOrdem.length, ordens: aud.ordensForaDoOutline.length } };
+  console.log(`Taxonomia: ${alinhados} nomes alinhados ao Outline of Fungi, ${corrigidos} correções manuais aplicadas; auditoria: ${aud.generosComMaisDeUmaFamilia.length} gêneros com mais de uma família, ${aud.familiasComMaisDeUmaOrdem.length} famílias com mais de uma ordem, ${aud.ordensForaDoOutline.length} ordens fora do Outline.`);
+  return { ok: true, total: Object.keys(final).length, novos, semCorrespondencia: semMatch, changed: mudou, alinhados, corrigidos, auditoria: { generos: aud.generosComMaisDeUmaFamilia.length, familias: aud.familiasComMaisDeUmaOrdem.length, ordens: aud.ordensForaDoOutline.length } };
 }
 
 /* ---------- base atual ---------- */

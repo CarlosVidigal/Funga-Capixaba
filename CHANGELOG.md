@@ -2,6 +2,10 @@
 
 A partir da versão 1.1.0, cada alteração entregue recebe um novo número (MAIOR.MENOR.CORREÇÃO). O número aparece na aba “Como citar”, em “O projeto” e no rodapé do painel.
 
+## 1.3.2 · 12/12/2026
+
+- Classificação: filo, classe e ordem passam a seguir o Outline of Fungi (Wijayawardene et al. 2022) de forma automática; quando a ordem ou a classe consta no Outline, vale a classificação dele, mesmo que o GBIF discorde (por exemplo, Mortierellales em Mortierellomycota, e não em Mucoromycota). Famílias e ordens ausentes do Outline continuam vindo do GBIF e aparecem na auditoria; as correções manuais valem por cima de tudo.
+
 ## 1.3.1 · 12/12/2026
 
 - Taxonomia: as correções manuais passam a aceitar a chave “familias” (todos os taxa de uma família) e já trazem as primeiras correções da auditoria: Amauroderma → Ganodermataceae, Aspergillus → Aspergillaceae, Mycosphaerellaceae → ordem Mycosphaerellales, Mortierellaceae → filo Mortierellomycota e Flabellopora obovata (erro de grafia que caía em Bryozoa) → Polyporaceae. Novo script scripts/conferir-duplicados.mjs para conferir os duplicados entre fontes.

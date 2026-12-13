@@ -1,3 +1,4 @@
-"correcoes": {
-  "ID_DO_REGISTRO": { "lat": -18.245, "lng": -39.814, "motivo": "latitude -28 digitada no lugar de -18" }
+{
+ "note": "Correções manuais de coordenadas, por identificador do registro (coluna \"id\" de data/registros-descartados.csv). Cada correção pode trazer \"lat\" e \"lng\" (graus decimais, negativos no ES) ou \"semCoordenadas\": true, e deve trazer \"motivo\" (aparece no alerta da ficha do registro). A correção vale antes dos testes do limite do ES e nunca é sobrescrita pela rotina. Exemplo: \"sl123abc\": {\"lat\": -18.245, \"lng\": -39.814, \"motivo\": \"latitude -28 digitada no lugar de -18 (Conceição da Barra)\"}",
+ "correcoes": {}
 }

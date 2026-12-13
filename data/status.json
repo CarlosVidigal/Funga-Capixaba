@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-12-13T21:27:35.565Z",
-  "version": 24,
-  "total": 26039,
-  "added": 0,
-  "changed": 127,
-  "removed": 1256,
+  "lastChecked": "2026-12-13T22:14:01.705Z",
+  "version": 25,
+  "total": 27254,
+  "added": 1215,
+  "changed": 0,
+  "removed": 0,
   "changes": {
     "inat": {
-      "added": 0,
+      "added": 6,
       "changed": 0,
-      "removed": 5
+      "removed": 0
     },
     "gbif": {
       "added": 0,
-      "changed": 127,
+      "changed": 0,
       "removed": 0
     },
     "splink": {
-      "added": 0,
+      "added": 1209,
       "changed": 0,
-      "removed": 1251
+      "removed": 0
     }
   },
   "failureReasons": {},
@@ -39,7 +39,7 @@
       "unicos": 4292,
       "passagens": 2,
       "coletados": 4292,
-      "anteriores": 4292
+      "anteriores": 3041
     },
     "gbif": {
       "escolhida": "divisão administrativa (GADM)",
@@ -68,17 +68,16 @@
     },
     "inat": {
       "coletados": 9781,
-      "anteriores": 9780
+      "anteriores": 9775
     }
   },
   "limiteES": {
     "criterio": "contorno do IBGE",
-    "descartados": 1257,
+    "descartados": 42,
     "descartadosPorFonte": {
-      "inat": 6,
-      "splink": 1251
+      "splink": 42
     },
-    "alertaEstadoDivergente": 127
+    "alertaEstadoDivergente": 1095
   },
   "ffb": {
     "ok": true,
@@ -90,16 +89,16 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2352,
-    "novos": 0,
-    "semCorrespondencia": 4,
+    "total": 2415,
+    "novos": 63,
+    "semCorrespondencia": 7,
     "changed": true,
-    "alinhados": 0,
+    "alinhados": 10,
     "corrigidos": 0,
     "auditoria": {
       "generos": 0,
       "familias": 0,
-      "ordens": 8
+      "ordens": 9
     }
   }
 }

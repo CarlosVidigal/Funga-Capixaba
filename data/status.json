@@ -1,12 +1,17 @@
 {
-  "lastChecked": "2026-12-12T23:22:45.660Z",
-  "version": 21,
-  "total": 27291,
-  "added": 0,
+  "lastChecked": "2026-12-13T13:27:51.323Z",
+  "version": 22,
+  "total": 27294,
+  "added": 3,
   "changed": 0,
   "removed": 0,
   "changes": {
     "inat": {
+      "added": 3,
+      "changed": 0,
+      "removed": 0
+    },
+    "gbif": {
       "added": 0,
       "changed": 0,
       "removed": 0
@@ -17,16 +22,13 @@
       "removed": 0
     }
   },
-  "failureReasons": {
-    "gbif": "voltou com 4474 registros contra 13223 na base (resposta parcial)"
-  },
+  "failureReasons": {},
   "sourcesOk": [
     "inat",
+    "gbif",
     "splink"
   ],
-  "sourcesFailed": [
-    "gbif"
-  ],
+  "sourcesFailed": [],
   "sourcesSkipped": [],
   "diagnostico": {
     "splink": {
@@ -40,15 +42,19 @@
       "anteriores": 4292
     },
     "gbif": {
-      "escolhida": "texto do estado",
+      "escolhida": "divisão administrativa (GADM)",
       "formas": [
         {
           "forma": "divisão administrativa (GADM)",
-          "erro": "The operation was aborted due to timeout"
+          "informados": 12423,
+          "recebidos": 12423,
+          "unicos": 12423
         },
         {
           "forma": "polígono",
-          "erro": "The operation was aborted due to timeout"
+          "informados": 14535,
+          "recebidos": 14535,
+          "unicos": 14535
         },
         {
           "forma": "texto do estado",
@@ -56,10 +62,12 @@
           "recebidos": 3674,
           "unicos": 3674
         }
-      ]
+      ],
+      "coletados": 13223,
+      "anteriores": 13223
     },
     "inat": {
-      "coletados": 9776,
+      "coletados": 9779,
       "anteriores": 9776
     }
   },

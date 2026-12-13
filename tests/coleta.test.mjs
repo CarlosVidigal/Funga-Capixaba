@@ -350,3 +350,22 @@ test('speciesLink: coordenada ausente não vira 0 nem NaN', () => {
   const ok = slimSplink({ properties: { genus: 'Usnea', catalognumber: 'X 4', decimallatitude: '-20.5', decimallongitude: '-40.5' } });
   assert.deepEqual([ok.lat, ok.lng], [-20.5, -40.5]);
 });
+
+test('correção manual de coordenada vale antes do limite, deixa alerta e é refeita a cada passagem', () => {
+  const lim = criarLimite(contorno), descartados = new Map();
+  const ajustes = {
+    digitado: { lat: -20.0, lng: -40.5, motivo: 'latitude digitada com 2 no lugar de 1' },
+    apagar: { semCoordenadas: true, motivo: 'ponto em alto-mar' }
+  };
+  const mantidos = aplicarLimite([reg('digitado', -28.0, -40.5), reg('apagar', -22.5, -40.5), reg('longe', -22.5, -40.5)], lim, descartados, ajustes);
+  assert.deepEqual(mantidos.map(r => r.id), ['digitado', 'apagar']);
+  assert.deepEqual([...descartados.keys()], ['longe']);
+  assert.deepEqual([mantidos[0].lat, mantidos[0].lng], [-20, -40.5]);
+  assert.deepEqual(mantidos[0].coordOrig, [-28, -40.5]);
+  assert.match(mantidos[0].alerta, /corrigida manualmente \(original: -28, -40.5\): latitude digitada/);
+  assert.equal(mantidos[1].lat, null);
+  const de_novo = aplicarLimite(mantidos, lim, new Map(), ajustes);
+  assert.deepEqual(de_novo[0].coordOrig, [-28, -40.5]);                    // a coordenada de origem continua guardada
+  const sem = aplicarLimite(mantidos, lim, new Map(), {});                  // correção removida do arquivo: o alerta manual some
+  assert.ok(!sem[0].ajusteManual);
+});

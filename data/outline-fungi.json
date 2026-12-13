@@ -1,7 +1,7 @@
 {
- "source": "Outline of Fungi, https://www.outlineoffungi.org/outline.php (consulta em 2026-12-12). Base: Wijayawardene NN et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. doi:10.5943/mycosphere/13/1/2, atualizada no site.",
+ "source": "Outline of Fungi, https://www.outlineoffungi.org/outline.php (consulta em 2026-12-13). Base: Wijayawardene NN et al. (2022) Outline of Fungi and fungus-like taxa – 2021. Mycosphere 13(1): 53–453. doi:10.5943/mycosphere/13/1/2, atualizada no site.",
  "note": "Seção \"Outline of Fungi\" do site (filo > classe > ordens); fósseis e organismos fungus-like não entram aqui. \"Incertae sedis\" agrupa ordens sem classe definida. \"fungusLike\", \"outside\", \"aliases\" e \"obsolete\" são acréscimos do painel (grupos que bases de dados podem lançar sob Fungi, mas que o Outline não trata como Fungi, e nomes antigos de filos). Gerado por scripts/importar-outline.mjs.",
- "consultadoEm": "2026-12-12",
+ "consultadoEm": "2026-12-13",
  "counts": {
   "phyla": 19,
   "classes": 83,

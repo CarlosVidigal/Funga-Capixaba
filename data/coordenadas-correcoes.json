@@ -1,0 +1,3 @@
+"correcoes": {
+  "ID_DO_REGISTRO": { "lat": -18.245, "lng": -39.814, "motivo": "latitude -28 digitada no lugar de -18" }
+}

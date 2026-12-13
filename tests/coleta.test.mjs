@@ -286,6 +286,8 @@ test('limite do ES: dentro, fora, perto da costa, buraco, Trindade e sem coorden
   assert.equal(dentroDoLimite(reg('b', -22.5, -40.5), lim), false);         // fora (outro estado)
   assert.equal(dentroDoLimite(reg('c', -20.0, -38.98), lim), true);         // a 0,02° da borda: tolerância da costa
   assert.equal(dentroDoLimite(reg('d', -20.0, -38.5), lim), false);         // 0,5° da borda
+  assert.equal(dentroDoLimite(reg('d2', -20.0, -38.85, { obs: true }), lim), true);   // obscurecida: margem de 0,25°
+  assert.equal(dentroDoLimite(reg('d3', -20.0, -38.85), lim), false);
   assert.equal(dentroDoLimite(reg('e', -20.5, -29.3), lim), true);          // Trindade e Martim Vaz
   assert.equal(dentroDoLimite(reg('f', null, null), lim), true);            // sem coordenadas: não dá para testar
   assert.equal(dentroDoLimite(reg('g', 'x', -40), lim), false);             // coordenada inválida
@@ -312,4 +314,39 @@ test('lista de descartados em CSV traz fonte, id, estado informado e coordenadas
   assert.match(csv, /^\ufefffonte,id,nome,estado_informado/);
   assert.match(csv, /gbif,fora,"Boletus ""edulis""",ES,,-22.5,-40.5/);
   assert.equal(csvDescartados(new Map()).trim().split('\n').length, 1);       // só o cabeçalho
+});
+
+test('coordenada com o sinal perdido é corrigida (e guardada), 0 vira sem coordenadas, o resto fora é descartado', () => {
+  const lim = criarLimite(contorno), descartados = new Map();
+  const mantidos = aplicarLimite([
+    reg('sinal', 20.0, 40.5, { uf: 'Espírito Santo' }),      // (-20,-40,5) está no ES
+    reg('so-lat', 20.0, -40.5, { uf: 'Espírito Santo' }),
+    reg('zero', 0, 0, { uf: 'Espírito Santo' }),
+    reg('um-zero', 20.5853, 0, { uf: 'Espírito Santo' }),
+    reg('longe', 25.0, 60.0, { uf: 'Espírito Santo' }),      // com o sinal trocado continua fora
+    reg('sp', -23.1, -45.8, { uf: 'Espírito Santo' })
+  ], lim, descartados);
+  assert.deepEqual(mantidos.map(r => r.id), ['sinal', 'so-lat', 'zero', 'um-zero']);
+  assert.deepEqual([...descartados.keys()].sort(), ['longe', 'sp']);
+  assert.deepEqual([mantidos[0].lat, mantidos[0].lng], [-20, -40.5]);
+  assert.deepEqual(mantidos[0].coordOrig, [20, 40.5]);
+  assert.match(mantidos[0].alerta, /sinal negativo perdido/);
+  assert.equal(mantidos[1].lat, -20);
+  assert.equal(mantidos[2].lat, null);
+  assert.match(mantidos[2].alerta, /inválidas/);
+  assert.equal(mantidos[3].lat, null);
+  // refazer a passagem (registro já corrigido, vindo da base) mantém o alerta
+  const de_novo = aplicarLimite(mantidos, lim, new Map());
+  assert.match(de_novo[0].alerta, /sinal negativo perdido/);
+});
+
+test('speciesLink: coordenada ausente não vira 0 nem NaN', () => {
+  const sem = slimSplink({ geometry: { coordinates: [null, null] }, properties: { genus: 'Usnea', catalognumber: 'X 1' } });
+  assert.equal(sem.lat, null); assert.equal(sem.lng, null);
+  const sem2 = slimSplink({ properties: { genus: 'Usnea', catalognumber: 'X 2' } });
+  assert.equal(sem2.lat, null);
+  const meia = slimSplink({ properties: { genus: 'Usnea', catalognumber: 'X 3', decimallatitude: '-20.5' } });
+  assert.equal(meia.lat, null); assert.equal(meia.lng, null);
+  const ok = slimSplink({ properties: { genus: 'Usnea', catalognumber: 'X 4', decimallatitude: '-20.5', decimallongitude: '-40.5' } });
+  assert.deepEqual([ok.lat, ok.lng], [-20.5, -40.5]);
 });

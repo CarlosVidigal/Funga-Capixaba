@@ -253,8 +253,11 @@ export function epitetoLimpo(genero, epiteto) {
 }
 export function slimSplink(f) {
   const p = normPropsSplink(f.properties || {}), c = f.geometry?.coordinates;
-  const lat = num(p.decimalLatitude) ?? (c ? +c[1] : null);
-  const lng = num(p.decimalLongitude) ?? (c ? +c[0] : null);
+  /* coordenada ausente (null, vazio ou texto) é "sem coordenada", e não 0 nem NaN; com só uma das duas, o par inteiro fica sem coordenada */
+  const nn = v => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
+  let lat = num(p.decimalLatitude) ?? (c ? nn(c[1]) : null);
+  let lng = num(p.decimalLongitude) ?? (c ? nn(c[0]) : null);
+  if (lat === null || lng === null) { lat = null; lng = null; }
   const gen = String(p.genus || '').trim(), ep = epitetoLimpo(gen, p.specificEpithet);
   let sci = '', rank = '';
   if (gen && ep) { sci = `${gen} ${ep}`; rank = 'species'; }
@@ -705,7 +708,7 @@ export function criarLimite(geojson) {
     for (const p of ps) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; p[0].forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); polis.push({ p, bb: [x0, y0, x1, y1] }); }
   }
   if (!polis.length) return null;
-  return { tipo: 'contorno do IBGE', poligonos: polis.length, dentro(x, y, t = 0.03) {
+  return { tipo: 'contorno do IBGE', poligonos: polis.length, dentro(x, y, t = 0.05) {
     for (const { p, bb } of polis) {
       if (x < bb[0] - t || x > bb[2] + t || y < bb[1] - t || y > bb[3] + t) continue;
       if (noAnel(x, y, p[0]) && !p.slice(1).some(h => noAnel(x, y, h))) return true;
@@ -716,6 +719,7 @@ export function criarLimite(geojson) {
 }
 export const limiteCaixa = { tipo: 'caixa em volta do ES (sem o contorno do IBGE)', dentro: (x, y) => CAIXA_ES(x, y) };
 const URLS_LIMITE = [
+  'https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&qualidade=intermediaria',
   'https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&qualidade=minima',
   'https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima',
   'https://cdn.jsdelivr.net/gh/tbrugz/geodata-br@master/geojson/geojs-32-mun.json'
@@ -731,21 +735,36 @@ async function carregarLimite() {
   console.log('::warning::Contorno do ES indisponível (IBGE e cópia guardada); o limite usa só uma caixa em volta do estado.');
   return limiteCaixa;
 }
-/* true se o registro pode ficar: sem coordenadas (não há como testar), dentro do ES ou de Trindade e Martim Vaz */
+/* true se o registro pode ficar: sem coordenadas (não há como testar), dentro do ES ou de Trindade e Martim Vaz.
+   Coordenadas obscurecidas pelo iNaturalist (ou com precisão pior que 10 km) têm margem maior (0,25°), porque a posição real é desconhecida. */
 export function dentroDoLimite(r, limite) {
   if (r.lat === null || r.lat === undefined || r.lng === null || r.lng === undefined) return true;
   const x = +r.lng, y = +r.lat;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-  return TRINDADE(x, y) || limite.dentro(x, y);
+  if (TRINDADE(x, y)) return true;
+  const incerta = r.obs === true || (r.acc != null && r.acc > 10000);
+  return limite.dentro(x, y, incerta ? 0.25 : 0.05);
 }
-/* separa os registros que ficam dos descartados (guardados em `descartados`, por id) e marca com alerta os que declaram outro estado
-   mas têm coordenadas dentro do ES */
+/* Cada registro passa por quatro testes, nesta ordem:
+   1) coordenada 0 (ou com um 0): valor-reserva da origem, inválido; o registro fica SEM coordenadas, com alerta;
+   2) coordenada fora do ES: se o sinal negativo se perdeu na origem (latitude e longitude do Brasil chegam positivas) e, com o sinal
+      restaurado, o ponto cai dentro do ES, a coordenada é corrigida, com alerta e com o valor original guardado em coordOrig;
+   3) ainda fora do ES e de Trindade: descartado (guardado em `descartados`, por id);
+   4) dentro do ES, mas com outro estado informado na origem: mantido, com alerta.
+   Os alertas são refeitos a cada passagem a partir de coordOrig e do estado informado. */
 export function aplicarLimite(lista, limite, descartados) {
   const mantidos = [];
   for (const r of lista) {
-    if (!dentroDoLimite(r, limite)) { descartados.set(r.id, r); continue; }
-    if (r.lat !== null && r.lat !== undefined && declaraOutroEstado(r.uf)) r.alerta = `Estado informado na origem: “${r.uf}”, mas as coordenadas estão no Espírito Santo`;
-    else delete r.alerta;
+    if (r.lat !== null && r.lat !== undefined && (+r.lat === 0 || +r.lng === 0)) { r.coordOrig = [r.lat, r.lng]; r.lat = null; r.lng = null; }
+    if (r.lat !== null && r.lat !== undefined && !dentroDoLimite(r, limite)) {
+      const la = +r.lat, lo = +r.lng, cla = la > 0 ? -la : la, clo = lo > 0 ? -lo : lo;
+      if ((la > 0 || lo > 0) && Number.isFinite(cla) && Number.isFinite(clo) && (TRINDADE(clo, cla) || limite.dentro(clo, cla, 0))) { r.coordOrig = [r.lat, r.lng]; r.lat = cla; r.lng = clo; }
+      else { descartados.set(r.id, r); continue; }
+    }
+    const avisos = [];
+    if (r.coordOrig) avisos.push(r.lat === null ? `Coordenadas inválidas na origem (${r.coordOrig.join(', ')}): registro mantido sem coordenadas` : `Coordenada corrigida pela rotina: a origem informava ${r.coordOrig.join(', ')} (sinal negativo perdido); o ponto corrigido está no ES`);
+    if (r.lat !== null && r.lat !== undefined && declaraOutroEstado(r.uf)) avisos.push(`Estado informado na origem: “${r.uf}”, mas as coordenadas estão no Espírito Santo`);
+    if (avisos.length) r.alerta = avisos.join(' · '); else delete r.alerta;
     mantidos.push(r);
   }
   return mantidos;
@@ -754,7 +773,7 @@ export function csvDescartados(descartados) {
   const q = v => { const t = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const cab = ['fonte', 'id', 'nome', 'estado_informado', 'municipio_informado', 'latitude', 'longitude', 'data', 'coletor_ou_observador', 'link', 'motivo'];
   const linhas = [...descartados.values()].sort((a, b) => (a.src + a.id < b.src + b.id ? -1 : 1))
-    .map(r => [r.src, r.id, r.sci, r.uf, r.cty, r.lat, r.lng, r.date, r.rec || r.user, r.uri, 'coordenadas fora do ES e de Trindade e Martim Vaz'].map(q).join(','));
+    .map(r => [r.src, r.id, r.sci, r.uf, r.cty, r.lat, r.lng, r.date, r.rec || r.user, r.uri, (r.coordOrig ? 'coordenadas fora do ES e de Trindade e Martim Vaz (mesmo com o sinal corrigido)' : 'coordenadas fora do ES e de Trindade e Martim Vaz')].map(q).join(','));
   return '\ufeff' + cab.join(',') + '\n' + linhas.join('\n') + (linhas.length ? '\n' : '');
 }
 

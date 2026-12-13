@@ -3,7 +3,7 @@ process.env.FUNGA_SEM_PAUSA = '1';
 process.env.SPLINK_API_KEY = 'chave-de-teste';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catKey, slimSplink, normPropsSplink, epitetoLimpo, coletarSplink, coletarGbif, comTempo, aplicarCorrecoes, alinharComOutline, resolverLinhagem, lerIndexFungorum, nomeAtualIndexFungorum, consultarIndexFungorum, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
+import { catKey, slimSplink, normPropsSplink, epitetoLimpo, coletarSplink, coletarGbif, comTempo, declaraOutroEstado, criarLimite, limiteCaixa, dentroDoLimite, aplicarLimite, csvDescartados, aplicarCorrecoes, alinharComOutline, resolverLinhagem, lerIndexFungorum, nomeAtualIndexFungorum, consultarIndexFungorum, auditarTaxonomia, normInst } from '../scripts/atualizar-dados.mjs';
 
 /* gerador pseudoaleatório com semente fixa: o teste dá sempre o mesmo resultado */
 function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
@@ -262,4 +262,54 @@ test('Outline: a família define a ordem, mesmo para gêneros que o Outline não
   const final = { 'genero desconhecido x': ['Fungi', 'Ascomycota', 'Lecanoromycetes', 'Ostropales', 'Graphidaceae'] };
   alinharComOutline(final, outline, taxa, []);
   assert.equal(final['genero desconhecido x'][3], 'Graphidales');
+});
+
+test('estado declarado: variantes do ES passam, outros estados não', () => {
+  for (const uf of ['', 'Espírito Santo', 'Espirito Santo', 'ES', 'Es', 'Ilha da Trindade', 'Espírito Santo State']) assert.equal(declaraOutroEstado(uf), false, uf);
+  for (const uf of ['Minas Gerais', 'Bahia', 'Rio de Janeiro', 'MG']) assert.equal(declaraOutroEstado(uf), true, uf);
+});
+
+test('GBIF: no retângulo, registros que declaram outro estado são descartados', async () => {
+  const dentro = i => ({ ...ocorrencia(i), stateProvince: 'Espírito Santo' }), fora = i => ({ ...ocorrencia(i), stateProvince: 'Minas Gerais' });
+  globalThis.fetch = gbifFalso({ gadm: ocorrencias(100), poligono: [...Array.from({ length: 900 }, (_, i) => dentro(i + 1)), ...Array.from({ length: 300 }, (_, i) => fora(i + 1000))], texto: ocorrencias(100) });
+  const r = await coletarGbif();
+  assert.equal(r.length, 900);
+});
+
+/* "ES" de brinquedo: um quadrado de 2° x 2° com um buraco, mais a ilha de Trindade (caixa fixa do código) */
+const contorno = { features: [{ geometry: { type: 'Polygon', coordinates: [[[-41, -21], [-39, -21], [-39, -19], [-41, -19], [-41, -21]], [[-40.2, -20.2], [-39.8, -20.2], [-39.8, -19.8], [-40.2, -19.8], [-40.2, -20.2]]] } }] };
+const reg = (id, lat, lng, extra = {}) => ({ id, src: 'gbif', sci: 'Agaricus sp', lat, lng, uf: '', ...extra });
+
+test('limite do ES: dentro, fora, perto da costa, buraco, Trindade e sem coordenadas', () => {
+  const lim = criarLimite(contorno);
+  assert.equal(dentroDoLimite(reg('a', -20.0, -40.5), lim), true);          // dentro
+  assert.equal(dentroDoLimite(reg('b', -22.5, -40.5), lim), false);         // fora (outro estado)
+  assert.equal(dentroDoLimite(reg('c', -20.0, -38.98), lim), true);         // a 0,02° da borda: tolerância da costa
+  assert.equal(dentroDoLimite(reg('d', -20.0, -38.5), lim), false);         // 0,5° da borda
+  assert.equal(dentroDoLimite(reg('e', -20.5, -29.3), lim), true);          // Trindade e Martim Vaz
+  assert.equal(dentroDoLimite(reg('f', null, null), lim), true);            // sem coordenadas: não dá para testar
+  assert.equal(dentroDoLimite(reg('g', 'x', -40), lim), false);             // coordenada inválida
+  assert.equal(dentroDoLimite(reg('h', -17.0, -40.5), limiteCaixa), false); // plano B sem o contorno
+});
+
+test('aplicarLimite descarta, lista e marca alerta de estado divergente', () => {
+  const lim = criarLimite(contorno), descartados = new Map();
+  const mantidos = aplicarLimite([
+    reg('ok', -20.0, -40.5, { uf: 'Espírito Santo' }),
+    reg('fora', -22.5, -40.5, { uf: 'Espírito Santo' }),
+    reg('diverge', -20.0, -40.5, { uf: 'Minas Gerais' }),
+    reg('velho', -20.0, -40.5, { uf: 'ES', alerta: 'alerta antigo' })
+  ], lim, descartados);
+  assert.deepEqual(mantidos.map(r => r.id), ['ok', 'diverge', 'velho']);
+  assert.deepEqual([...descartados.keys()], ['fora']);
+  assert.match(mantidos[1].alerta, /Minas Gerais/);
+  assert.equal(mantidos[0].alerta, undefined);
+  assert.equal(mantidos[2].alerta, undefined);                              // alerta que não vale mais é removido
+});
+
+test('lista de descartados em CSV traz fonte, id, estado informado e coordenadas', () => {
+  const csv = csvDescartados(new Map([['fora', reg('fora', -22.5, -40.5, { uf: 'ES', uri: 'https://x/y', sci: 'Boletus "edulis"' })]]));
+  assert.match(csv, /^\ufefffonte,id,nome,estado_informado/);
+  assert.match(csv, /gbif,fora,"Boletus ""edulis""",ES,,-22.5,-40.5/);
+  assert.equal(csvDescartados(new Map()).trim().split('\n').length, 1);       // só o cabeçalho
 });

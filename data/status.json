@@ -1,25 +1,25 @@
 {
-  "lastChecked": "2026-12-13T17:19:42.686Z",
-  "version": 23,
-  "total": 27295,
-  "added": 1,
-  "changed": 0,
-  "removed": 0,
+  "lastChecked": "2026-12-13T21:27:35.565Z",
+  "version": 24,
+  "total": 26039,
+  "added": 0,
+  "changed": 127,
+  "removed": 1256,
   "changes": {
     "inat": {
-      "added": 1,
+      "added": 0,
       "changed": 0,
-      "removed": 0
+      "removed": 5
     },
     "gbif": {
       "added": 0,
-      "changed": 0,
+      "changed": 127,
       "removed": 0
     },
     "splink": {
       "added": 0,
       "changed": 0,
-      "removed": 0
+      "removed": 1251
     }
   },
   "failureReasons": {},
@@ -67,9 +67,18 @@
       "anteriores": 13223
     },
     "inat": {
-      "coletados": 9780,
-      "anteriores": 9779
+      "coletados": 9781,
+      "anteriores": 9780
     }
+  },
+  "limiteES": {
+    "criterio": "contorno do IBGE",
+    "descartados": 1257,
+    "descartadosPorFonte": {
+      "inat": 6,
+      "splink": 1251
+    },
+    "alertaEstadoDivergente": 127
   },
   "ffb": {
     "ok": true,
@@ -81,16 +90,16 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2423,
+    "total": 2352,
     "novos": 0,
-    "semCorrespondencia": 7,
-    "changed": false,
+    "semCorrespondencia": 4,
+    "changed": true,
     "alinhados": 0,
     "corrigidos": 0,
     "auditoria": {
       "generos": 0,
       "familias": 0,
-      "ordens": 9
+      "ordens": 8
     }
   }
 }

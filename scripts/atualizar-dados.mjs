@@ -29,6 +29,8 @@ import path from 'node:path';
 const DATA_PATH = path.resolve('data/funga-capixaba-dados.json');
 const STATUS_PATH = path.resolve('data/status.json');
 const FFB_PATH = path.resolve('data/funga-ffb.json');
+const LIMITE_PATH = path.resolve('data/limite-es.json');                 // contorno do ES (IBGE), guardado para uso sem conexão
+const DESCARTADOS_PATH = path.resolve('data/registros-descartados.csv');   // registros ignorados por estarem fora do ES e de Trindade
 const TAX_PATH = path.resolve('data/taxonomia.json');
 const TAX_CORR_PATH = path.resolve('data/taxonomia-correcoes.json');   // correções manuais (não são sobrescritas pela rotina)
 const TAX_AUD_PATH = path.resolve('data/auditoria-taxonomia.json');
@@ -312,6 +314,12 @@ export async function gbifPaginas(qs, mapa) {
 /* Consulta as três formas de recortar o Espírito Santo (divisão administrativa do GBIF, polígono e texto do estado) e fica com a que
    trouxe mais registros. Antes a rotina usava a primeira que não dava erro, mas uma forma pode "funcionar" e devolver só uma parte
    (ex.: 4.474 registros em vez de 13.223) quando o GBIF reprocessa os dados. */
+/* o retângulo em volta do ES também pega trechos de MG, BA e RJ: registros que declaram outro estado ficam de fora */
+export function declaraOutroEstado(uf) {
+  const t = String(uf || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.,]/g, ' ').trim();
+  if (!t) return false;
+  return !/^(es|espirito santo|ilha da trindade|trindade|martim vaz|ilhas de trindade)\b/.test(t);
+}
 export async function coletarGbif() {
   try {
     const j = await getJSON(`https://api.gbif.org/v1/occurrence/search?datasetKey=${RB_DS}&limit=1`);
@@ -339,6 +347,7 @@ export async function coletarGbif() {
   melhor = proprias[0] || poligono || null;
   if (melhor && poligono && melhor !== poligono && melhor.mapa.size < poligono.mapa.size * 0.6) melhor = poligono;
   if (!melhor) throw new Error((ultimo?.message || 'falha') + ' (tentadas 3 formas de consulta)');
+  if (melhor.nome === 'polígono') for (const [id, r] of melhor.mapa) if (declaraOutroEstado(r.uf)) melhor.mapa.delete(id);
   DIAG.gbif = { escolhida: melhor.nome, formas: tentativas };
   try { await gbifPaginas('country=BR&hasCoordinate=false&' + ST_ES, melhor.mapa); } catch { /* registros sem coordenadas: opcional */ }
   return [...melhor.mapa.values()];
@@ -673,6 +682,82 @@ const GRUPOS = {
 };
 const semEnriquecimento = o => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => !ENRICH.has(k))));
 
+/* ---- Limite do Espírito Santo -------------------------------------------------------------------------------------------------
+   Os registros chegam das fontes como "do ES" (pelo projeto, pelo estado informado ou pela divisão administrativa), mas algumas coordenadas
+   caem fora do estado. A rotina descarta esses registros e os lista em data/registros-descartados.csv. O critério é o mesmo do painel:
+   dentro do contorno do ES (IBGE) com tolerância de 0,03° perto da costa, ou dentro do arquipélago de Trindade e Martim Vaz. */
+const TRINDADE = (x, y) => y >= -20.65 && y <= -20.35 && x >= -29.5 && x <= -28.7;
+const CAIXA_ES = (x, y) => y >= -21.4 && y <= -17.8 && x >= -41.95 && x <= -39.6;   // plano B sem o contorno do IBGE
+const noAnel = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const pertoDoAnel = (x, y, r, t) => {
+  for (let i = 1; i < r.length; i++) {
+    const a = r[i - 1], b = r[i], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+    let u = L2 ? ((x - a[0]) * dx + (y - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+    const px = a[0] + u * dx - x, py = a[1] + u * dy - y; if (px * px + py * py < t * t) return true;
+  }
+  return false;
+};
+export function criarLimite(geojson) {
+  const polis = [];
+  for (const f of geojson?.features || []) {
+    const g = f.geometry; if (!g) continue;
+    const ps = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const p of ps) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; p[0].forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); polis.push({ p, bb: [x0, y0, x1, y1] }); }
+  }
+  if (!polis.length) return null;
+  return { tipo: 'contorno do IBGE', poligonos: polis.length, dentro(x, y, t = 0.03) {
+    for (const { p, bb } of polis) {
+      if (x < bb[0] - t || x > bb[2] + t || y < bb[1] - t || y > bb[3] + t) continue;
+      if (noAnel(x, y, p[0]) && !p.slice(1).some(h => noAnel(x, y, h))) return true;
+      if (pertoDoAnel(x, y, p[0], t)) return true;
+    }
+    return false;
+  } };
+}
+export const limiteCaixa = { tipo: 'caixa em volta do ES (sem o contorno do IBGE)', dentro: (x, y) => CAIXA_ES(x, y) };
+const URLS_LIMITE = [
+  'https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&qualidade=minima',
+  'https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima',
+  'https://cdn.jsdelivr.net/gh/tbrugz/geodata-br@master/geojson/geojs-32-mun.json'
+];
+async function carregarLimite() {
+  for (const u of URLS_LIMITE) {
+    try {
+      const g = await getJSON(u, 2), lim = criarLimite(g);
+      if (lim) { await fs.mkdir(path.dirname(LIMITE_PATH), { recursive: true }); await fs.writeFile(LIMITE_PATH, JSON.stringify(g), 'utf-8'); return lim; }
+    } catch { /* tenta a próxima */ }
+  }
+  try { const lim = criarLimite(JSON.parse(await fs.readFile(LIMITE_PATH, 'utf-8'))); if (lim) { lim.tipo += ' (cópia guardada no repositório)'; return lim; } } catch { /* sem cópia */ }
+  console.log('::warning::Contorno do ES indisponível (IBGE e cópia guardada); o limite usa só uma caixa em volta do estado.');
+  return limiteCaixa;
+}
+/* true se o registro pode ficar: sem coordenadas (não há como testar), dentro do ES ou de Trindade e Martim Vaz */
+export function dentroDoLimite(r, limite) {
+  if (r.lat === null || r.lat === undefined || r.lng === null || r.lng === undefined) return true;
+  const x = +r.lng, y = +r.lat;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  return TRINDADE(x, y) || limite.dentro(x, y);
+}
+/* separa os registros que ficam dos descartados (guardados em `descartados`, por id) e marca com alerta os que declaram outro estado
+   mas têm coordenadas dentro do ES */
+export function aplicarLimite(lista, limite, descartados) {
+  const mantidos = [];
+  for (const r of lista) {
+    if (!dentroDoLimite(r, limite)) { descartados.set(r.id, r); continue; }
+    if (r.lat !== null && r.lat !== undefined && declaraOutroEstado(r.uf)) r.alerta = `Estado informado na origem: “${r.uf}”, mas as coordenadas estão no Espírito Santo`;
+    else delete r.alerta;
+    mantidos.push(r);
+  }
+  return mantidos;
+}
+export function csvDescartados(descartados) {
+  const q = v => { const t = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const cab = ['fonte', 'id', 'nome', 'estado_informado', 'municipio_informado', 'latitude', 'longitude', 'data', 'coletor_ou_observador', 'link', 'motivo'];
+  const linhas = [...descartados.values()].sort((a, b) => (a.src + a.id < b.src + b.id ? -1 : 1))
+    .map(r => [r.src, r.id, r.sci, r.uf, r.cty, r.lat, r.lng, r.date, r.rec || r.user, r.uri, 'coordenadas fora do ES e de Trindade e Martim Vaz'].map(q).join(','));
+  return '\ufeff' + cab.join(',') + '\n' + linhas.join('\n') + (linhas.length ? '\n' : '');
+}
+
 export async function main() {
   const base = await carregarBase();
   /* O SiBBr deixou de ser consultado (o servidor bloqueia as execuções do GitHub com HTTP 403): os registros antigos dele saem da base. */
@@ -702,12 +787,19 @@ export async function main() {
 
   if (!Object.keys(novos).length) throw new Error('Nenhuma fonte retornou dados utilizáveis. Base não alterada.');
 
+  /* limite do ES: registros fora do estado e de Trindade e Martim Vaz são descartados e listados; os que declaram outro estado, mas estão no ES, recebem alerta */
+  const limite = await carregarLimite();
+  const descartados = new Map();
+  for (const nome of Object.keys(novos)) novos[nome] = aplicarLimite(novos[nome], limite, descartados);
+  console.log(`Limite do ES (${limite.tipo}).`);
+
   /* upsert por id: mantém o objeto antigo (com campos calculados pelo app) quando nada mudou */
   const finais = [];
   let add = 0, chg = 0, rem = 0;
   for (const [nome, pertence] of Object.entries(GRUPOS)) {
     const velhos = antigos.filter(pertence);
-    if (!novos[nome]) { finais.push(...velhos); continue; }
+    if (!novos[nome]) { finais.push(...aplicarLimite(velhos, limite, descartados)); continue; }
+    for (const o of velhos) if (!dentroDoLimite(o, limite)) descartados.set(o.id, o);   // registros antigos já gravados fora do limite
     const porId = new Map(velhos.map(o => [o.id, o]));
     const vistos = new Set();
     const d = (mudancas[nome] = { added: 0, changed: 0, removed: 0 });
@@ -720,7 +812,7 @@ export async function main() {
     }
     for (const id of porId.keys()) if (!vistos.has(id)) { rem++; d.removed++; }
   }
-  finais.push(...antigos.filter(o => !Object.values(GRUPOS).some(f => f(o)))); // registros fora dos grupos: preservados
+  finais.push(...aplicarLimite(antigos.filter(o => !Object.values(GRUPOS).some(f => f(o))), limite, descartados)); // registros fora dos grupos: preservados
 
   const raw = Object.fromEntries(FONTES.map(s => [s, []]));
   for (const r of finais) (raw[r.src] ||= []).push(r);
@@ -757,10 +849,19 @@ export async function main() {
   try { taxo = await atualizarTaxonomia(raw); }
   catch (e) { taxo = { ok: false, error: String(e.message || e) }; console.log(`::warning::Taxonomia: ${taxo.error}. Arquivo anterior mantido.`); }
 
+  const descPorFonte = {};
+  for (const r of descartados.values()) descPorFonte[r.src] = (descPorFonte[r.src] || 0) + 1;
+  const alertas = finais.filter(r => r.alerta).length;
+  const csvNovo = csvDescartados(descartados);
+  let csvAnt = ''; try { csvAnt = await fs.readFile(DESCARTADOS_PATH, 'utf-8'); } catch { /* primeira vez */ }
+  if (csvNovo !== csvAnt) { await fs.mkdir(path.dirname(DESCARTADOS_PATH), { recursive: true }); await fs.writeFile(DESCARTADOS_PATH, csvNovo, 'utf-8'); }
+  console.log(`Fora do limite do ES: ${descartados.size} registros descartados${descartados.size ? ' (' + Object.entries(descPorFonte).map(([k, v]) => `${k}: ${v}`).join(', ') + '); lista em data/registros-descartados.csv' : ''}. Alerta de estado divergente: ${alertas} registros.`);
+  if (descartados.size) console.log(`::warning::${descartados.size} registros fora do ES e de Trindade foram descartados (lista em data/registros-descartados.csv).`);
+
   await fs.mkdir(path.dirname(STATUS_PATH), { recursive: true });
   await fs.writeFile(STATUS_PATH, JSON.stringify({
     lastChecked: agora.toISOString(), version, total, added: add, changed: chg, removed: rem, changes: mudancas, failureReasons: motivos,
-    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, diagnostico: DIAG, ffb, taxonomia: taxo
+    sourcesOk: Object.keys(novos), sourcesFailed: falhas, sourcesSkipped: puladas, diagnostico: DIAG, limiteES: { criterio: limite.tipo, descartados: descartados.size, descartadosPorFonte: descPorFonte, alertaEstadoDivergente: alertas }, ffb, taxonomia: taxo
   }, null, 2) + '\n', 'utf-8');
 
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -772,6 +873,7 @@ export async function main() {
         const m = mudancas[g], sit = novos[g] ? 'ok' : puladas.includes(g) ? 'ignorada (sem chave)' : `⚠️ falhou: ${motivos[g] || 'sem detalhe'}`;
         return `| ${rot} | ${m ? m.added : '–'} | ${m ? m.changed : '–'} | ${m ? m.removed : '–'} | ${sit} |`;
       }).join('\n') +
+      `\n\n**Limite do ES** (${limite.tipo}): ${descartados.size ? `⚠️ ${descartados.size} registros fora do ES e de Trindade descartados (${Object.entries(descPorFonte).map(([k, v]) => `${k}: ${v}`).join(', ')}); lista em data/registros-descartados.csv` : 'nenhum registro descartado'} · ${alertas} registros com estado divergente (alerta)` +
       (falhas.length ? `\n\n⚠️ Fontes com falha (dados antigos mantidos): ${falhas.join(', ')}` : '') +
       (ffb.ok ? `\n\nFlora e Funga do Brasil: ${ffb.names} nomes (${ffb.accepted} aceitos, ${ffb.synonyms} sinônimos)` : `\n\n⚠️ Flora e Funga do Brasil: ${ffb.error}`) +
       (taxo.ok ? `\n\nTaxonomia (Outline of Fungi): ${taxo.total} nomes classificados, ${taxo.novos} novos, ${taxo.semCorrespondencia} sem correspondência no GBIF` : `\n\n⚠️ Taxonomia: ${taxo.error}`) + '\n';

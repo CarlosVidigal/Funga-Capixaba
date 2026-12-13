@@ -1,13 +1,13 @@
 {
-  "lastChecked": "2026-12-13T13:27:51.323Z",
-  "version": 22,
-  "total": 27294,
-  "added": 3,
+  "lastChecked": "2026-12-13T17:19:42.686Z",
+  "version": 23,
+  "total": 27295,
+  "added": 1,
   "changed": 0,
   "removed": 0,
   "changes": {
     "inat": {
-      "added": 3,
+      "added": 1,
       "changed": 0,
       "removed": 0
     },
@@ -67,8 +67,8 @@
       "anteriores": 13223
     },
     "inat": {
-      "coletados": 9779,
-      "anteriores": 9776
+      "coletados": 9780,
+      "anteriores": 9779
     }
   },
   "ffb": {

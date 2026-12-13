@@ -30,6 +30,7 @@ const DATA_PATH = path.resolve('data/funga-capixaba-dados.json');
 const STATUS_PATH = path.resolve('data/status.json');
 const FFB_PATH = path.resolve('data/funga-ffb.json');
 const LIMITE_PATH = path.resolve('data/limite-es.json');                 // contorno do ES (IBGE), guardado para uso sem conexão
+const AJUSTES_PATH = path.resolve('data/coordenadas-correcoes.json');       // correções manuais de coordenadas, por id de registro
 const DESCARTADOS_PATH = path.resolve('data/registros-descartados.csv');   // registros ignorados por estarem fora do ES e de Trindade
 const TAX_PATH = path.resolve('data/taxonomia.json');
 const TAX_CORR_PATH = path.resolve('data/taxonomia-correcoes.json');   // correções manuais (não são sobrescritas pela rotina)
@@ -752,17 +753,24 @@ export function dentroDoLimite(r, limite) {
    3) ainda fora do ES e de Trindade: descartado (guardado em `descartados`, por id);
    4) dentro do ES, mas com outro estado informado na origem: mantido, com alerta.
    Os alertas são refeitos a cada passagem a partir de coordOrig e do estado informado. */
-export function aplicarLimite(lista, limite, descartados) {
+export function aplicarLimite(lista, limite, descartados, ajustes = {}) {
   const mantidos = [];
   for (const r of lista) {
-    if (r.lat !== null && r.lat !== undefined && (+r.lat === 0 || +r.lng === 0)) { r.coordOrig = [r.lat, r.lng]; r.lat = null; r.lng = null; }
+    const aj = ajustes[r.id];                                   // 0) correção manual (data/coordenadas-correcoes.json) vale antes de tudo
+    if (aj) {
+      if (!r.coordOrig && r.lat !== null && r.lat !== undefined) r.coordOrig = [r.lat, r.lng];
+      if (aj.semCoordenadas) { r.lat = null; r.lng = null; } else if (Number.isFinite(+aj.lat) && Number.isFinite(+aj.lng)) { r.lat = +aj.lat; r.lng = +aj.lng; }
+      r.ajusteManual = aj.motivo || 'correção manual';
+    } else delete r.ajusteManual;
+    if (!r.ajusteManual && r.lat !== null && r.lat !== undefined && (+r.lat === 0 || +r.lng === 0)) { r.coordOrig = [r.lat, r.lng]; r.lat = null; r.lng = null; }
     if (r.lat !== null && r.lat !== undefined && !dentroDoLimite(r, limite)) {
       const la = +r.lat, lo = +r.lng, cla = la > 0 ? -la : la, clo = lo > 0 ? -lo : lo;
-      if ((la > 0 || lo > 0) && Number.isFinite(cla) && Number.isFinite(clo) && (TRINDADE(clo, cla) || limite.dentro(clo, cla, 0))) { r.coordOrig = [r.lat, r.lng]; r.lat = cla; r.lng = clo; }
+      if (!r.ajusteManual && (la > 0 || lo > 0) && Number.isFinite(cla) && Number.isFinite(clo) && (TRINDADE(clo, cla) || limite.dentro(clo, cla, 0))) { r.coordOrig = [r.lat, r.lng]; r.lat = cla; r.lng = clo; }
       else { descartados.set(r.id, r); continue; }
     }
     const avisos = [];
-    if (r.coordOrig) avisos.push(r.lat === null ? `Coordenadas inválidas na origem (${r.coordOrig.join(', ')}): registro mantido sem coordenadas` : `Coordenada corrigida pela rotina: a origem informava ${r.coordOrig.join(', ')} (sinal negativo perdido); o ponto corrigido está no ES`);
+    if (r.ajusteManual) avisos.push(`Coordenada corrigida manualmente (${r.coordOrig ? 'original: ' + r.coordOrig.join(', ') : 'sem coordenada na origem'}): ${r.ajusteManual}`);
+    else if (r.coordOrig) avisos.push(r.lat === null ? `Coordenadas inválidas na origem (${r.coordOrig.join(', ')}): registro mantido sem coordenadas` : `Coordenada corrigida pela rotina: a origem informava ${r.coordOrig.join(', ')} (sinal negativo perdido); o ponto corrigido está no ES`);
     if (r.lat !== null && r.lat !== undefined && declaraOutroEstado(r.uf)) avisos.push(`Estado informado na origem: “${r.uf}”, mas as coordenadas estão no Espírito Santo`);
     if (avisos.length) r.alerta = avisos.join(' · '); else delete r.alerta;
     mantidos.push(r);
@@ -808,16 +816,18 @@ export async function main() {
 
   /* limite do ES: registros fora do estado e de Trindade e Martim Vaz são descartados e listados; os que declaram outro estado, mas estão no ES, recebem alerta */
   const limite = await carregarLimite();
+  let ajustes = {};
+  try { ajustes = JSON.parse(await fs.readFile(AJUSTES_PATH, 'utf-8')).correcoes || {}; } catch { /* sem correções manuais */ }
   const descartados = new Map();
-  for (const nome of Object.keys(novos)) novos[nome] = aplicarLimite(novos[nome], limite, descartados);
-  console.log(`Limite do ES (${limite.tipo}).`);
+  for (const nome of Object.keys(novos)) novos[nome] = aplicarLimite(novos[nome], limite, descartados, ajustes);
+  console.log(`Limite do ES (${limite.tipo}); ${Object.keys(ajustes).length} correções manuais de coordenadas.`);
 
   /* upsert por id: mantém o objeto antigo (com campos calculados pelo app) quando nada mudou */
   const finais = [];
   let add = 0, chg = 0, rem = 0;
   for (const [nome, pertence] of Object.entries(GRUPOS)) {
     const velhos = antigos.filter(pertence);
-    if (!novos[nome]) { finais.push(...aplicarLimite(velhos, limite, descartados)); continue; }
+    if (!novos[nome]) { finais.push(...aplicarLimite(velhos, limite, descartados, ajustes)); continue; }
     for (const o of velhos) if (!dentroDoLimite(o, limite)) descartados.set(o.id, o);   // registros antigos já gravados fora do limite
     const porId = new Map(velhos.map(o => [o.id, o]));
     const vistos = new Set();
@@ -831,7 +841,7 @@ export async function main() {
     }
     for (const id of porId.keys()) if (!vistos.has(id)) { rem++; d.removed++; }
   }
-  finais.push(...aplicarLimite(antigos.filter(o => !Object.values(GRUPOS).some(f => f(o))), limite, descartados)); // registros fora dos grupos: preservados
+  finais.push(...aplicarLimite(antigos.filter(o => !Object.values(GRUPOS).some(f => f(o))), limite, descartados, ajustes)); // registros fora dos grupos: preservados
 
   const raw = Object.fromEntries(FONTES.map(s => [s, []]));
   for (const r of finais) (raw[r.src] ||= []).push(r);

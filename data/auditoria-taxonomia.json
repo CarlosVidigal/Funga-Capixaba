@@ -1,62 +1,6 @@
 {
  "note": "Gerado pela rotina semanal. Aponta incoerências da classificação para conferência; para corrigir, use data/taxonomia-correcoes.json. \"familiaAlteradaPeloOutline\" lista os nomes cuja família o GBIF trazia diferente do Outline of Fungi (o Outline vale; se for um nome antigo de espécie hoje em outro gênero, corrija o nome em taxonomia-correcoes.json).",
- "familiaAlteradaPeloOutline": [
-  {
-   "nome": "abrachium",
-   "gbif": {
-    "ordem": "Phallales",
-    "familia": "Phallaceae"
-   },
-   "outline": {
-    "ordem": "Phallales",
-    "familia": "Clathraceae"
-   }
-  },
-  {
-   "nome": "boletus",
-   "gbif": {
-    "ordem": "",
-    "familia": ""
-   },
-   "outline": {
-    "ordem": "Boletales",
-    "familia": "Boletaceae"
-   }
-  },
-  {
-   "nome": "ocellularia",
-   "gbif": {
-    "ordem": "Ostropales",
-    "familia": "Graphidaceae"
-   },
-   "outline": {
-    "ordem": "Graphidales",
-    "familia": "Diploschistaceae"
-   }
-  },
-  {
-   "nome": "ocellularia praestans",
-   "gbif": {
-    "ordem": "Ostropales",
-    "familia": "Graphidaceae"
-   },
-   "outline": {
-    "ordem": "Graphidales",
-    "familia": "Diploschistaceae"
-   }
-  },
-  {
-   "nome": "porina tetracerae",
-   "gbif": {
-    "ordem": "Pertusariales",
-    "familia": "Pertusariaceae"
-   },
-   "outline": {
-    "ordem": "Gyalectales",
-    "familia": "Trichotheliaceae"
-   }
-  }
- ],
+ "familiaAlteradaPeloOutline": [],
  "generosComMaisDeUmaFamilia": [],
  "familiasComMaisDeUmaOrdem": [],
  "ordensForaDoOutline": [

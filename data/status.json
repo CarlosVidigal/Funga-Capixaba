@@ -1,24 +1,24 @@
 {
-  "lastChecked": "2026-12-15T16:01:17.844Z",
-  "version": 26,
-  "total": 27268,
-  "added": 15,
-  "changed": 9,
-  "removed": 1,
+  "lastChecked": "2026-12-20T09:16:29.510Z",
+  "version": 27,
+  "total": 27315,
+  "added": 49,
+  "changed": 51,
+  "removed": 2,
   "changes": {
     "inat": {
-      "added": 12,
-      "changed": 9,
+      "added": 43,
+      "changed": 39,
       "removed": 1
     },
     "gbif": {
-      "added": 3,
-      "changed": 0,
-      "removed": 0
+      "added": 5,
+      "changed": 6,
+      "removed": 1
     },
     "splink": {
-      "added": 0,
-      "changed": 0,
+      "added": 1,
+      "changed": 6,
       "removed": 0
     }
   },
@@ -32,13 +32,13 @@
   "sourcesSkipped": [],
   "diagnostico": {
     "splink": {
-      "informados": 4292,
-      "recebidos": 8584,
-      "repetidos": 4292,
+      "informados": 4293,
+      "recebidos": 8586,
+      "repetidos": 4293,
       "mesmoIdDistintos": 1,
-      "unicos": 4292,
+      "unicos": 4293,
       "passagens": 2,
-      "coletados": 4292,
+      "coletados": 4293,
       "anteriores": 4250
     },
     "gbif": {
@@ -46,29 +46,29 @@
       "formas": [
         {
           "forma": "divisão administrativa (GADM)",
-          "informados": 12423,
-          "recebidos": 12423,
-          "unicos": 12423
+          "informados": 12427,
+          "recebidos": 12427,
+          "unicos": 12427
         },
         {
           "forma": "polígono",
-          "informados": 14535,
-          "recebidos": 14535,
-          "unicos": 14535
+          "informados": 14539,
+          "recebidos": 14539,
+          "unicos": 14539
         },
         {
           "forma": "texto do estado",
-          "informados": 3674,
-          "recebidos": 3674,
-          "unicos": 3674
+          "informados": 3678,
+          "recebidos": 3678,
+          "unicos": 3678
         }
       ],
-      "coletados": 13226,
-      "anteriores": 13223
+      "coletados": 13230,
+      "anteriores": 13226
     },
     "inat": {
-      "coletados": 9792,
-      "anteriores": 9781
+      "coletados": 9834,
+      "anteriores": 9792
     }
   },
   "limiteES": {
@@ -89,10 +89,10 @@
   },
   "taxonomia": {
     "ok": true,
-    "total": 2415,
-    "novos": 0,
+    "total": 2416,
+    "novos": 1,
     "semCorrespondencia": 7,
-    "changed": false,
+    "changed": true,
     "alinhados": 0,
     "corrigidos": 0,
     "auditoria": {

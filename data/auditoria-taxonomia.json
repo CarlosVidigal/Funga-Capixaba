@@ -1,6 +1,18 @@
 {
  "note": "Gerado pela rotina semanal. Aponta incoerências da classificação para conferência; para corrigir, use data/taxonomia-correcoes.json. \"familiaAlteradaPeloOutline\" lista os nomes cuja família o GBIF trazia diferente do Outline of Fungi (o Outline vale; se for um nome antigo de espécie hoje em outro gênero, corrija o nome em taxonomia-correcoes.json).",
- "familiaAlteradaPeloOutline": [],
+ "familiaAlteradaPeloOutline": [
+  {
+   "nome": "phaeotremella fimbriata",
+   "gbif": {
+    "ordem": "Tremellales",
+    "familia": "Tremellaceae"
+   },
+   "outline": {
+    "ordem": "Tremellales",
+    "familia": "Phaeotremellaceae"
+   }
+  }
+ ],
  "generosComMaisDeUmaFamilia": [],
  "familiasComMaisDeUmaOrdem": [],
  "ordensForaDoOutline": [
